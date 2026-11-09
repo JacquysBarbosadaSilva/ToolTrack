@@ -1,8 +1,8 @@
 <template>
   <div
-    class="bg-slate-200/80 animate-pulse"
+    class="bg-[#222E3F]/80 animate-pulse"
     :class="[
-      rounded || 'rounded-lg',
+      rounded || 'rounded-sm',
       width || 'w-full',
       height || 'h-4',
       blockClass || ''

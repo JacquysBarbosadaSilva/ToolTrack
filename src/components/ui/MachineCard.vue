@@ -1,90 +1,108 @@
 <template>
   <div
-    class="bg-white rounded-xl border border-slate-200 shadow-xs p-5 flex flex-col justify-between transition-all hover:shadow-md"
-    :class="[topBorderClass]"
+    class="rounded-sm p-3.5 flex flex-col justify-between transition-all"
+    :class="[cardStatusClass]"
   >
     <div>
-
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-mono font-semibold text-slate-500 uppercase tracking-wide">
-          ID: {{ machine.id }}
-        </span>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-mono text-slate-400">
+            #{{ machine.id }}
+          </span>
 
-        <span
-          class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border select-none"
-          :class="statusBadgeClass"
-        >
-          {{ machine.status }}
-        </span>
+          <div class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider" :class="statusTextColorClass">
+            <span class="w-2 h-2 rounded-none shrink-0" :class="statusMarkerClass" />
+            <span>{{ machine.status }}</span>
+          </div>
+        </div>
+
+        <!-- Menu discreto de ações (...) -->
+        <div class="relative" ref="dropdownRef">
+          <button
+            ref="triggerRef"
+            type="button"
+            @click.stop="toggleMenu"
+            class="w-9 h-9 -mr-1.5 -mt-1.5 rounded-sm flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+            aria-haspopup="menu"
+            :aria-expanded="isMenuOpen"
+            title="Mais opções"
+            aria-label="Mais opções da máquina"
+          >
+            <MoreHorizontal class="w-4 h-4" />
+          </button>
+
+          <div
+            v-if="isMenuOpen"
+            role="menu"
+            class="absolute right-0 top-full mt-1 w-32 bg-[#1C2636] border border-[#2A3647] rounded-sm py-1 shadow-xl z-20"
+          >
+            <button
+              role="menuitem"
+              type="button"
+              @click="handleEdit"
+              class="w-full px-3 py-2 text-xs font-mono uppercase tracking-wider text-left text-slate-200 hover:bg-[#2A3647] hover:text-white flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <Pencil class="w-3.5 h-3.5 text-slate-400" />
+              <span>Editar</span>
+            </button>
+            <button
+              role="menuitem"
+              type="button"
+              @click="handleDelete"
+              class="w-full px-3 py-2 text-xs font-mono uppercase tracking-wider text-left text-slate-200 hover:bg-red-950/50 hover:text-red-400 flex items-center gap-2 transition-colors cursor-pointer group"
+            >
+              <Trash2 class="w-3.5 h-3.5 text-slate-400 group-hover:text-red-400" />
+              <span>Excluir</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <h3 class="text-xl font-bold text-slate-900 mt-2 tracking-tight min-h-[3rem] flex items-center">
+      <h3 class="text-sm font-bold text-[#E6EBF2] font-sans mt-2 tracking-tight min-h-[2.25rem] flex items-center">
         {{ machine.name }}
       </h3>
 
-      <div class="grid grid-cols-2 gap-4 mt-3">
+      <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-[#2A3647]/40">
         <div>
-          <p class="text-xs text-slate-500">
-            Produção (Hora)
+          <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+            Produção/h
           </p>
-          <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
+          <p class="text-xs sm:text-sm font-mono font-bold tabular-nums text-[#E6EBF2] mt-0.5">
             {{ machine.producaoHora || '--' }}
           </p>
         </div>
 
         <div>
-          <p class="text-xs text-slate-500">
-            Eficiência (OEE)
+          <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+            Eficiência
           </p>
-          <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
+          <p class="text-xs sm:text-sm font-mono font-bold tabular-nums text-[#E6EBF2] mt-0.5">
             {{ machine.eficienciaOEE || '--' }}
           </p>
         </div>
       </div>
     </div>
 
-    <div class="border-t border-slate-100 pt-3 mt-4 flex items-center justify-between text-xs text-slate-500">
-      <div class="flex items-center gap-1.5 min-w-0 pr-2">
-        <component
-          :is="footerIcon"
-          class="w-3.5 h-3.5 shrink-0"
-          :class="footerIconColor"
-        />
-        <span class="truncate">{{ machine.extraInfo }}</span>
-      </div>
-
-      <div class="flex items-center gap-1 shrink-0">
-        <button
-          type="button"
-          @click="$emit('edit', machine)"
-          class="p-1 rounded text-slate-400 hover:text-[#0B4FB3] hover:bg-slate-100 transition-colors cursor-pointer"
-          title="Editar esteira/máquina"
-        >
-          <Pencil class="w-3.5 h-3.5" />
-        </button>
-
-        <button
-          type="button"
-          @click="$emit('delete', machine)"
-          class="p-1 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-          title="Excluir esteira/máquina"
-        >
-          <Trash2 class="w-3.5 h-3.5" />
-        </button>
-      </div>
+    <div class="border-t border-[#2A3647] pt-2 mt-2.5 flex items-center gap-1.5 text-xs text-slate-400">
+      <component
+        :is="footerIcon"
+        class="w-3.5 h-3.5 shrink-0 text-slate-400"
+      />
+      <span class="truncate font-mono text-[11px]">{{ machine.extraInfo || 'Status operacional' }}</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, type Component } from 'vue'
+import { ref, computed, onMounted, onUnmounted, type Component } from 'vue'
 import {
   Clock,
   AlertTriangle,
   Wrench,
   RefreshCw,
   Pencil,
-  Trash2
+  Trash2,
+  MoreHorizontal
 } from 'lucide-vue-next'
 import type { Machine } from '@/types/producao'
 
@@ -92,39 +110,95 @@ const props = defineProps<{
   machine: Machine
 }>()
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'action', machine: Machine): void
   (e: 'edit', machine: Machine): void
   (e: 'delete', machine: Machine): void
 }>()
 
-const topBorderClass = computed(() => {
+const isMenuOpen = ref(false)
+const dropdownRef = ref<HTMLElement | null>(null)
+const triggerRef = ref<HTMLElement | null>(null)
+
+function toggleMenu() {
+  isMenuOpen.value = !isMenuOpen.value
+}
+
+function handleEdit() {
+  isMenuOpen.value = false
+  emit('edit', props.machine)
+}
+
+function handleDelete() {
+  isMenuOpen.value = false
+  emit('delete', props.machine)
+}
+
+function handleKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && isMenuOpen.value) {
+    isMenuOpen.value = false
+    triggerRef.value?.focus()
+  }
+}
+
+function handleClickOutside(e: MouseEvent) {
+  if (
+    isMenuOpen.value &&
+    dropdownRef.value &&
+    !dropdownRef.value.contains(e.target as Node)
+  ) {
+    isMenuOpen.value = false
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('click', handleClickOutside)
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('click', handleClickOutside)
+  window.removeEventListener('keydown', handleKeydown)
+})
+
+const cardStatusClass = computed(() => {
   switch (props.machine.status) {
-    case 'Operacional':
-      return 'border-t-4 border-t-emerald-500'
     case 'Parada':
-      return 'border-t-4 border-t-rose-500'
+      return 'border-2 border-red-500 bg-red-950/25'
     case 'Manutenção':
-      return 'border-t-4 border-t-amber-400'
     case 'Setup':
-      return 'border-t-4 border-t-indigo-500'
+      return 'border-2 border-amber-500 bg-amber-950/25'
+    case 'Operacional':
     default:
-      return 'border-t-4 border-t-slate-400'
+      return 'border border-[#2A3647] bg-[#18212E]'
   }
 })
 
-const statusBadgeClass = computed(() => {
+const statusTextColorClass = computed(() => {
   switch (props.machine.status) {
     case 'Operacional':
-      return 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      return 'text-emerald-400'
     case 'Parada':
-      return 'bg-rose-50 text-rose-600 border-rose-200'
+      return 'text-red-400'
     case 'Manutenção':
-      return 'bg-amber-50 text-amber-700 border-amber-200'
     case 'Setup':
-      return 'bg-indigo-50 text-indigo-600 border-indigo-200'
+      return 'text-amber-400'
     default:
-      return 'bg-slate-50 text-slate-700 border-slate-200'
+      return 'text-slate-400'
+  }
+})
+
+const statusMarkerClass = computed(() => {
+  switch (props.machine.status) {
+    case 'Operacional':
+      return 'bg-emerald-400'
+    case 'Parada':
+      return 'bg-red-400'
+    case 'Manutenção':
+    case 'Setup':
+      return 'bg-amber-400'
+    default:
+      return 'bg-slate-400'
   }
 })
 
@@ -139,20 +213,6 @@ const footerIcon = computed<Component>(() => {
     case 'Operacional':
     default:
       return Clock
-  }
-})
-
-const footerIconColor = computed(() => {
-  switch (props.machine.status) {
-    case 'Parada':
-      return 'text-slate-400'
-    case 'Manutenção':
-      return 'text-slate-400'
-    case 'Setup':
-      return 'text-slate-400'
-    case 'Operacional':
-    default:
-      return 'text-slate-400'
   }
 })
 </script>

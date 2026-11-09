@@ -1,9 +1,9 @@
 <template>
   <span
-    class="inline-flex items-center justify-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold border select-none transition-colors min-w-[70px]"
-    :class="statusClasses"
+    class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider select-text"
+    :class="textColorClass"
   >
-    <span v-if="showDot" class="w-1.5 h-1.5 rounded-full shrink-0" :class="dotClasses" />
+    <span class="w-2 h-2 shrink-0 rounded-none" :class="markerColorClass" />
     <span>{{ displayLabel }}</span>
   </span>
 </template>
@@ -27,33 +27,33 @@ const displayLabel = computed(() => props.label || props.status)
 
 const normalizedStatus = computed(() => {
   const s = (props.status || '').toLowerCase().trim()
-  if (s.includes('norm') || s.includes('ativ') || s.includes('ok')) return 'normal'
-  if (s.includes('baix') || s.includes('low') || s.includes('alert') || s.includes('aten')) return 'baixo'
-  if (s.includes('crít') || s.includes('crit') || s.includes('urg') || s.includes('danger')) return 'critico'
+  if (s.includes('norm') || s.includes('ativ') || s.includes('ok') || s.includes('oper')) return 'normal'
+  if (s.includes('baix') || s.includes('low') || s.includes('alert') || s.includes('aten') || s.includes('manut')) return 'baixo'
+  if (s.includes('crít') || s.includes('crit') || s.includes('urg') || s.includes('danger') || s.includes('parad')) return 'critico'
   return 'default'
 })
 
-const statusClasses = computed(() => {
+const textColorClass = computed(() => {
   switch (normalizedStatus.value) {
     case 'normal':
-      return 'bg-[#F0FDF4] border-[#86EFAC] text-[#15803D]'
+      return 'text-emerald-400'
     case 'baixo':
-      return 'bg-[#FEFCE8] border-[#FDE047] text-[#A16207]'
+      return 'text-amber-400'
     case 'critico':
-      return 'bg-[#FEF2F2] border-[#FCA5A5] text-[#B91C1C]'
+      return 'text-red-400'
     default:
-      return 'bg-slate-50 border-slate-200 text-slate-700'
+      return 'text-slate-300'
   }
 })
 
-const dotClasses = computed(() => {
+const markerColorClass = computed(() => {
   switch (normalizedStatus.value) {
     case 'normal':
-      return 'bg-[#16A34A]'
+      return 'bg-emerald-400'
     case 'baixo':
-      return 'bg-[#CA8A04]'
+      return 'bg-amber-400'
     case 'critico':
-      return 'bg-[#DC2626]'
+      return 'bg-red-400'
     default:
       return 'bg-slate-400'
   }

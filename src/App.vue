@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen w-full font-sans antialiased bg-slate-50 text-slate-900">
+  <div class="min-h-screen w-full font-sans antialiased bg-[#0F1620] text-[#E6EBF2]">
     <RouterView />
 
     <div
@@ -10,7 +10,7 @@
         <div
           v-for="toast in activeToasts"
           :key="toast.id"
-          class="pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl shadow-lg border text-xs leading-relaxed transition-all"
+          class="pointer-events-auto flex items-start gap-3 p-3 rounded-sm border text-xs leading-relaxed transition-all"
           :class="getToastClasses(toast.type)"
         >
           <span class="flex-1 font-medium">{{ toast.message }}</span>
@@ -34,13 +34,13 @@ import { activeToasts, removeToast, type ToastItem } from '@/services/toast'
 function getToastClasses(type: ToastItem['type']) {
   switch (type) {
     case 'error':
-      return 'bg-red-50 border-red-200 text-red-800'
+      return 'bg-[#18212E] border-red-500/50 text-red-300'
     case 'success':
-      return 'bg-emerald-50 border-emerald-200 text-emerald-800'
+      return 'bg-[#18212E] border-emerald-500/50 text-emerald-300'
     case 'warning':
-      return 'bg-amber-50 border-amber-200 text-amber-800'
+      return 'bg-[#18212E] border-amber-500/50 text-amber-300'
     default:
-      return 'bg-slate-900 border-slate-800 text-white'
+      return 'bg-[#18212E] border-[#2A3647] text-[#E6EBF2]'
   }
 }
 </script>

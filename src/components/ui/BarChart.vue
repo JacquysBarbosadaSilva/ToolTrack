@@ -3,39 +3,39 @@
 
     <template #header>
       <div class="w-full">
-        <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+        <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-[#E6EBF2]">
           {{ title }}
         </h2>
-        <p v-if="subtitle" class="text-xs text-slate-500 mt-0.5">
+        <p v-if="subtitle" class="text-xs text-slate-400 mt-0.5 font-sans">
           {{ subtitle }}
         </p>
       </div>
     </template>
 
-    <div v-if="loading" class="py-8 flex items-center justify-center">
-      <div class="flex items-end justify-center gap-8 w-full max-w-xs h-40">
-        <SkeletonBlock class="w-14 h-28 rounded-t" />
-        <SkeletonBlock class="w-14 h-36 rounded-t" />
-        <SkeletonBlock class="w-14 h-20 rounded-t" />
+    <div v-if="loading" class="py-6 flex items-center justify-center">
+      <div class="flex items-end justify-center gap-6 w-full max-w-xs h-36">
+        <SkeletonBlock class="w-10 h-24 rounded-sm" />
+        <SkeletonBlock class="w-10 h-32 rounded-sm" />
+        <SkeletonBlock class="w-10 h-16 rounded-sm" />
       </div>
     </div>
 
-    <div v-else-if="error" class="py-6">
+    <div v-else-if="error" class="py-4">
       <ErrorState :message="error" @retry="$emit('retry')" />
     </div>
 
-    <div v-else-if="!computedBars || computedBars.length === 0 || computedBars.every(b => b.value === 0)" class="py-6">
+    <div v-else-if="!computedBars || computedBars.length === 0 || computedBars.every(b => b.value === 0)" class="py-4">
       <EmptyState title="Nenhum registro encontrado" />
     </div>
 
-    <div v-else class="py-2">
-      <svg viewBox="0 0 380 190" class="w-full h-52 select-none">
+    <div v-else class="py-1">
+      <svg viewBox="0 0 380 190" class="w-full h-44 select-none">
 
-        <g stroke="#F1F5F9" stroke-dasharray="3 3" stroke-width="1">
+        <g stroke="#2A3647" stroke-dasharray="3 3" stroke-width="1">
           <line x1="20" y1="30" x2="360" y2="30" />
           <line x1="20" y1="70" x2="360" y2="70" />
           <line x1="20" y1="110" x2="360" y2="110" />
-          <line x1="20" y1="150" x2="360" y2="150" stroke="#E2E8F0" stroke-dasharray="0" />
+          <line x1="20" y1="150" x2="360" y2="150" stroke="#334155" stroke-dasharray="0" />
         </g>
 
         <g v-for="bar in computedBars" :key="bar.label" class="cursor-pointer group">
@@ -44,12 +44,12 @@
             :x="bar.x + bar.width / 2"
             :y="bar.y - 8"
             text-anchor="middle"
-            fill="#64748B"
+            fill="#E6EBF2"
             font-size="10"
-            font-weight="500"
-            font-family="Inter, sans-serif"
+            font-weight="600"
+            font-family="'IBM Plex Mono', monospace"
           >
-            {{ bar.value }}
+            {{ bar.value.toLocaleString('pt-BR') }}
           </text>
 
           <rect
@@ -57,21 +57,21 @@
             :y="bar.y"
             :width="bar.width"
             :height="bar.height"
-            rx="4"
+            rx="0"
             :fill="bar.color"
-            class="transition-all duration-300 group-hover:opacity-90"
+            class="transition-all duration-200 group-hover:opacity-90"
           >
-            <title>{{ bar.label }}: {{ bar.value }}</title>
+            <title>{{ bar.label }}: {{ bar.value.toLocaleString('pt-BR') }}</title>
           </rect>
 
           <text
             :x="bar.x + bar.width / 2"
             y="170"
             text-anchor="middle"
-            fill="#64748B"
-            font-size="11"
+            fill="#CBD5E1"
+            font-size="10"
             font-weight="500"
-            font-family="Inter, sans-serif"
+            font-family="'IBM Plex Mono', monospace"
           >
             {{ bar.label }}
           </text>
@@ -95,7 +95,7 @@ export interface BarChartItem {
 }
 
 const DEFAULT_BAR_COLORS = [
-  '#1E2A4A',
+  '#0B4FB3',
   '#4A6DB5',
   '#8A9BCB'
 ]
@@ -145,7 +145,7 @@ const computedBars = computed<ComputedBar[]>(() => {
   const maxH = 110
 
   const slotWidth = availableWidth / count
-  const barWidth = Math.min(56, slotWidth * 0.6)
+  const barWidth = Math.min(40, slotWidth * 0.45)
 
   return props.data.map((item, index) => {
     const val = Number(item.value) || 0

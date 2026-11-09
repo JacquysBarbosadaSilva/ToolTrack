@@ -21,11 +21,11 @@
       :class="[
 
         'fixed top-0 bottom-0 left-0 z-50 flex flex-col',
-        'bg-[#1E293B] text-slate-200 border-r border-slate-700/60 shadow-xl select-none',
-        'transition-all duration-300 ease-in-out',
+        'bg-[#111B2E] text-slate-300 border-r border-[#1E293B] select-none',
+        'transition-all duration-200 ease-in-out',
 
-        isCollapsed ? 'lg:w-20' : 'lg:w-64',
-        'w-64',
+        isCollapsed ? 'lg:w-16' : 'lg:w-56',
+        'w-56',
 
         isOpenMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       ]"
@@ -33,12 +33,12 @@
     >
 
       <div
-        class="flex items-center justify-between h-16 px-4 border-b border-slate-700/60 shrink-0"
+        class="flex items-center justify-between h-14 px-3 border-b border-[#1E293B] shrink-0"
         :class="{ 'lg:justify-center': isCollapsed }"
       >
         <RouterLink
           to="/"
-          class="flex items-center gap-3 group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg p-1"
+          class="flex items-center gap-2 group focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm p-1"
           @click="handleNavClick"
         >
           <SidebarLogo :collapsed="isCollapsed" />
@@ -46,7 +46,7 @@
 
         <button
           type="button"
-          class="p-2 text-slate-400 rounded-lg lg:hidden hover:text-white hover:bg-slate-700/50 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+          class="p-1.5 text-slate-400 rounded-sm lg:hidden hover:text-white hover:bg-white/10 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
           aria-label="Fechar menu"
           @click="$emit('closeMobile')"
         >
@@ -54,8 +54,8 @@
         </button>
       </div>
 
-      <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-slate-700">
-        <div v-if="!isCollapsed" class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+      <nav class="flex-1 px-2 py-3 space-y-1 overflow-y-auto overflow-x-hidden">
+        <div v-if="!isCollapsed" class="px-2 pb-1 text-[10px] font-mono font-semibold tracking-wider text-slate-400 uppercase">
           Menu Principal
         </div>
 
@@ -70,11 +70,11 @@
             type="button"
             :id="`nav-link-${item.name}`"
             :class="[
-              'group relative flex items-center w-full rounded-xl transition-all duration-200 text-left font-medium text-sm',
-              isCollapsed ? 'justify-center px-0 py-3' : 'px-3.5 py-2.8 gap-3.5',
+              'group relative flex items-center w-full rounded-sm transition-all duration-150 text-left font-mono uppercase tracking-wider font-semibold text-xs',
+              isCollapsed ? 'justify-center px-0 py-2.5' : 'px-2.5 py-2 gap-2.5',
               isItemActive(item, isActive, isExactActive)
-                ? 'bg-gradient-to-r from-blue-600/25 via-blue-600/15 to-transparent text-white font-semibold shadow-xs'
-                : 'text-slate-300 hover:text-white hover:bg-slate-700/50'
+                ? 'bg-white/10 text-white'
+                : 'text-slate-300 hover:text-white hover:bg-white/5'
             ]"
             :aria-current="isItemActive(item, isActive, isExactActive) ? 'page' : undefined"
             @click="(e) => { navigate(e); handleNavClick(); }"
@@ -82,14 +82,14 @@
 
             <span
               v-if="isItemActive(item, isActive, isExactActive)"
-              class="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-blue-500 rounded-r-full shadow-sm shadow-blue-500/50 transition-all duration-200"
+              class="absolute left-0 top-0 bottom-0 w-[3px] bg-[#0B4FB3]"
               aria-hidden="true"
             />
 
             <component
               :is="item.icon"
               :class="[
-                'w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110',
+                'w-4 h-4 shrink-0 transition-transform duration-150',
                 isItemActive(item, isActive, isExactActive)
                   ? 'text-blue-400'
                   : 'text-slate-400 group-hover:text-slate-200'
@@ -98,21 +98,21 @@
 
             <span
               v-if="!isCollapsed"
-              class="truncate flex-1 tracking-wide"
+              class="truncate flex-1 tracking-wider"
             >
               {{ item.label }}
             </span>
 
             <span
               v-if="!isCollapsed && item.badge"
-              class="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30"
+              class="px-1.5 py-0.2 text-[10px] font-mono font-semibold rounded-sm bg-blue-500/20 text-blue-300 border border-blue-500/30"
             >
               {{ item.badge }}
             </span>
 
             <div
               v-if="isCollapsed"
-              class="absolute left-full ml-3 px-2.5 py-1.5 bg-slate-900 text-white text-xs font-medium rounded-md shadow-lg pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 border border-slate-700/80 hidden lg:block"
+              class="absolute left-full ml-2 px-2 py-1 bg-[#18212E] text-white text-xs font-mono uppercase tracking-wider rounded-sm pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 border border-[#2A3647] hidden lg:block"
             >
               {{ item.label }}
             </div>
@@ -120,11 +120,11 @@
         </RouterLink>
       </nav>
 
-      <div class="hidden lg:flex px-3 py-2 border-t border-slate-700/40">
+      <div class="hidden lg:flex px-2 py-1.5 border-t border-[#1E293B]">
         <button
           type="button"
           id="btn-toggle-sidebar"
-          class="flex items-center w-full gap-3 px-3.5 py-2 text-xs font-medium text-slate-400 rounded-xl hover:text-white hover:bg-slate-700/40 transition-colors"
+          class="flex items-center w-full gap-2.5 px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold text-slate-400 rounded-sm hover:text-white hover:bg-white/5 transition-colors"
           :class="{ 'justify-center': isCollapsed }"
           :title="isCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'"
           @click="$emit('update:isCollapsed', !isCollapsed)"
@@ -135,23 +135,23 @@
         </button>
       </div>
 
-      <div class="p-3 border-t border-slate-700/60 bg-slate-900/40 shrink-0">
+      <div class="p-2 border-t border-[#1E293B] bg-[#111B2E] shrink-0">
 
         <div
-          class="flex items-center gap-3 p-2 rounded-xl mb-1.5 bg-slate-800/40 hover:bg-slate-800/70 transition-colors"
+          class="flex items-center gap-2 p-1.5 rounded-sm mb-1 bg-white/5 border border-[#1E293B] hover:bg-white/10 transition-colors"
           :class="{ 'justify-center': isCollapsed }"
         >
 
-          <div class="relative flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600/30 text-blue-300 font-bold text-xs border border-blue-500/30 shrink-0">
+          <div class="relative flex items-center justify-center w-7 h-7 rounded-sm bg-[#0B4FB3] text-white font-mono font-bold text-xs shrink-0">
             <span>{{ userInitials }}</span>
-            <span class="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-[#1E293B]"></span>
+            <span class="absolute bottom-0 right-0 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-[#111B2E]"></span>
           </div>
 
           <div v-if="!isCollapsed" class="flex flex-col min-w-0 flex-1">
-            <span class="text-xs font-semibold text-white truncate">
+            <span class="text-xs font-semibold text-white truncate font-sans">
               {{ userName }}
             </span>
-            <span class="text-[10px] text-slate-400 truncate">
+            <span class="text-[10px] text-slate-400 truncate font-mono">
               {{ userRole }}
             </span>
           </div>
@@ -160,21 +160,21 @@
         <button
           type="button"
           id="btn-sidebar-logout"
-          class="group relative flex items-center w-full rounded-xl transition-all duration-200 text-left font-medium text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10"
-          :class="isCollapsed ? 'justify-center p-2.5' : 'px-3 py-2.5 gap-3'"
+          class="group relative flex items-center w-full rounded-sm transition-all duration-150 text-left font-mono uppercase tracking-wider font-semibold text-xs text-slate-400 hover:text-red-400 hover:bg-white/5"
+          :class="isCollapsed ? 'justify-center p-2' : 'px-2.5 py-1.5 gap-2.5'"
           title="Encerrar sessão"
           @click="handleLogout"
         >
-          <LogOut class="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5" />
-          <span v-if="!isCollapsed" class="font-medium tracking-wide">
-            Logout
+          <LogOut class="w-4 h-4 shrink-0 transition-transform duration-150" />
+          <span v-if="!isCollapsed" class="font-semibold tracking-wider">
+            Sair
           </span>
 
           <div
             v-if="isCollapsed"
-            class="absolute left-full ml-3 px-2.5 py-1.5 bg-red-950 text-red-200 text-xs font-medium rounded-md shadow-lg pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 border border-red-800 hidden lg:block"
+            class="absolute left-full ml-2 px-2 py-1 bg-[#18212E] text-red-300 text-xs font-mono uppercase tracking-wider rounded-sm pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 border border-red-500/30 hidden lg:block"
           >
-            Logout
+            Sair
           </div>
         </button>
       </div>

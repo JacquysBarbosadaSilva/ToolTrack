@@ -1,34 +1,33 @@
 <template>
-  <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+  <div class="bg-[#18212E] rounded-none p-3 sm:p-3.5 border border-[#2A3647] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
       {{ title }}
     </h2>
 
-    <div class="flex flex-wrap items-center gap-3">
-
-      <button
-        type="button"
-        @click="$emit('export-pdf')"
-        :disabled="loadingPdf"
-        class="px-6 py-2 rounded-lg border border-blue-500 text-blue-600 font-medium text-sm hover:bg-blue-50/50 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-95"
-      >
-        Exportar PDF
-      </button>
-
+    <div class="flex flex-wrap items-center gap-2">
       <button
         type="button"
         @click="$emit('export-excel')"
         :disabled="loadingExcel"
-        class="px-6 py-2 rounded-lg border border-emerald-500 text-emerald-600 font-medium text-sm hover:bg-emerald-50/50 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-95"
+        class="px-3 py-1.5 rounded-sm bg-[#0B4FB3] hover:bg-[#093d8b] text-white font-mono uppercase tracking-wider font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Exportar Excel
       </button>
 
       <button
         type="button"
+        @click="$emit('export-pdf')"
+        :disabled="loadingPdf"
+        class="px-3 py-1.5 rounded-sm border border-[#2A3647] bg-[#131B26] text-slate-300 font-mono uppercase tracking-wider font-semibold text-xs hover:bg-[#1C2636] hover:text-white hover:border-slate-500 focus-visible:ring-1 focus-visible:ring-blue-500 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Exportar PDF
+      </button>
+
+      <button
+        type="button"
         @click="$emit('print')"
         :disabled="loadingPrint"
-        class="px-6 py-2 rounded-lg border border-slate-400 text-slate-700 font-medium text-sm hover:bg-slate-50 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-95"
+        class="px-3 py-1.5 rounded-sm border border-[#2A3647] bg-[#131B26] text-slate-300 font-mono uppercase tracking-wider font-semibold text-xs hover:bg-[#1C2636] hover:text-white hover:border-slate-500 focus-visible:ring-1 focus-visible:ring-blue-500 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Imprimir
       </button>

@@ -1,46 +1,38 @@
 <template>
-  <div
-    class="bg-white rounded-lg p-5 shadow-xs flex flex-col justify-between transition-all"
-    :class="[accentBorderClass]"
-  >
+  <div class="p-3.5 sm:p-4 flex flex-col justify-between transition-colors">
 
-    <div class="flex items-start justify-between gap-2">
-      <span class="text-[10px] font-mono font-medium uppercase tracking-wider text-slate-600">
+    <div class="flex items-center gap-2">
+      <span
+        v-if="statusMarkerClass"
+        class="w-2 h-2 shrink-0 rounded-none"
+        :class="statusMarkerClass"
+      />
+      <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">
         {{ label }}
       </span>
-
-      <div v-if="icon" class="shrink-0">
-        <component :is="icon" class="w-4 h-4" :class="accentIconClass" />
-      </div>
     </div>
 
-    <div v-if="loading" class="mt-4 flex items-baseline gap-2">
-      <SkeletonBlock class="h-8 w-24 rounded" />
-      <SkeletonBlock class="h-4 w-12 rounded" />
+    <div v-if="loading" class="mt-2 flex items-baseline gap-2">
+      <SkeletonBlock class="h-8 w-24 rounded-sm" />
     </div>
 
-    <div v-else-if="error" class="mt-4 flex items-center justify-between gap-2">
-      <span class="text-xs text-red-500 font-medium">Erro ao carregar</span>
+    <div v-else-if="error" class="mt-2 flex items-center justify-between gap-2">
+      <span class="text-xs text-red-400 font-mono">Erro ao carregar</span>
       <button
         type="button"
         @click="$emit('retry')"
-        class="text-xs text-[#0B4FB3] font-medium hover:underline cursor-pointer"
+        class="text-xs text-blue-400 font-mono hover:underline cursor-pointer"
       >
         Tentar novamente
       </button>
     </div>
 
-    <div v-else class="mt-4 flex items-baseline gap-2 flex-wrap">
-      <span class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-        {{ value }}
-      </span>
-
+    <div v-else class="mt-2 flex items-baseline gap-2 flex-wrap">
       <span
-        v-if="delta"
-        class="text-xs font-semibold select-none"
-        :class="accentDeltaClass"
+        class="text-2xl sm:text-3xl font-mono font-bold tabular-nums tracking-tight"
+        :class="valueColorClass"
       >
-        {{ delta }}
+        {{ formattedValue }}
       </span>
     </div>
   </div>
@@ -74,45 +66,43 @@ defineEmits<{
   (e: 'retry'): void
 }>()
 
-const accentBorderClass = computed(() => {
-  switch (props.accent) {
-    case 'red':
-      return 'border border-red-500'
-    case 'green':
-      return 'border border-emerald-500'
-    case 'dark':
-      return 'border border-slate-700'
-    case 'blue':
+const formattedValue = computed(() => {
+  if (typeof props.value === 'number') {
+    return props.value.toLocaleString('pt-BR')
+  }
+  const str = String(props.value ?? '').trim()
+  if (/^\d+$/.test(str)) {
+    return Number(str).toLocaleString('pt-BR')
+  }
+  return str
+})
+
+const isStatusCard = computed(() => {
+  const lbl = props.label.toLowerCase()
+  if (lbl.includes('baixo') || lbl.includes('alerta') || props.accent === 'red') return 'baixo'
+  if (lbl.includes('ativa') || lbl.includes('oper') || props.accent === 'green') return 'operacional'
+  return null
+})
+
+const statusMarkerClass = computed(() => {
+  switch (isStatusCard.value) {
+    case 'baixo':
+      return 'bg-amber-400'
+    case 'operacional':
+      return 'bg-emerald-400'
     default:
-      return 'border border-blue-400'
+      return null
   }
 })
 
-const accentIconClass = computed(() => {
-  switch (props.accent) {
-    case 'red':
-      return 'text-red-500'
-    case 'green':
-      return 'text-emerald-500'
-    case 'dark':
-      return 'text-slate-700'
-    case 'blue':
+const valueColorClass = computed(() => {
+  switch (isStatusCard.value) {
+    case 'baixo':
+      return 'text-amber-400'
+    case 'operacional':
+      return 'text-emerald-400'
     default:
-      return 'text-blue-500'
-  }
-})
-
-const accentDeltaClass = computed(() => {
-  switch (props.accent) {
-    case 'red':
-      return 'text-red-500'
-    case 'green':
-      return 'text-slate-600 text-[10px] leading-tight font-medium'
-    case 'dark':
-      return 'text-slate-500 font-normal'
-    case 'blue':
-    default:
-      return 'text-slate-800'
+      return 'text-[#E6EBF2]'
   }
 })
 </script>

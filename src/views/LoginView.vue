@@ -103,34 +103,15 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #ffffff;
+  background-color: #0F1620;
   overflow: hidden;
   padding: 20px;
   box-sizing: border-box;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 .bg-shape {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.bg-shape-top-right {
-  width: 420px;
-  height: 420px;
-  background-color: #4b4c67;
-  top: -120px;
-  right: -90px;
-}
-
-.bg-shape-bottom-left {
-  width: 480px;
-  height: 480px;
-  background-color: #84849c;
-  bottom: -180px;
-  left: -120px;
+  display: none;
 }
 
 .login-card {
@@ -139,30 +120,34 @@ async function handleLogin() {
   display: flex;
   width: 860px;
   max-width: 95vw;
-  min-height: 510px;
-  background-color: #ffffff;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  min-height: 500px;
+  background-color: #18212E;
+  box-shadow: none;
+  border: 1px solid #2A3647;
+  border-radius: 2px;
 }
 
 .card-left-panel {
   flex: 0 0 42%;
-  background-color: #121634;
+  background-color: #111B2E;
   padding: 42px 36px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
+  border-right: 1px solid #2A3647;
 }
 
 .welcome-heading {
   margin: 0;
   width: 100%;
-  color: #ffffff;
+  color: #E6EBF2;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.2px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   text-align: left;
 }
 
@@ -185,7 +170,7 @@ async function handleLogin() {
 
 .card-right-panel {
   flex: 1;
-  background-color: #ffffff;
+  background-color: #18212E;
   padding: 48px 44px;
   box-sizing: border-box;
   display: flex;
@@ -195,11 +180,13 @@ async function handleLogin() {
 }
 
 .login-title {
-  margin: 0 0 32px 0;
-  color: #121634;
-  font-size: 34px;
+  margin: 0 0 28px 0;
+  color: #E6EBF2;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 32px;
   font-weight: 700;
-  letter-spacing: -0.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   text-align: center;
 }
 
@@ -219,18 +206,19 @@ async function handleLogin() {
 
 .btn-entrar {
   position: relative;
-  background-color: #121634;
+  background-color: #0B4FB3;
   color: #ffffff;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 15px;
   font-weight: 600;
-  padding: 9px 38px;
-  border-radius: 9999px;
-  border: 2px solid #121634;
-  outline: 1.5px solid #121634;
-  outline-offset: 2.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 38px;
+  border-radius: 2px;
+  border: 1px solid #0B4FB3;
+  outline: none;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.15s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -238,16 +226,16 @@ async function handleLogin() {
 }
 
 .btn-entrar:hover:not(:disabled) {
-  background-color: #1e2452;
-  transform: translateY(-1px);
+  background-color: #093F8F;
+  border-color: #093F8F;
 }
 
 .btn-entrar:active:not(:disabled) {
-  transform: translateY(0);
+  background-color: #073275;
 }
 
 .btn-entrar:disabled {
-  opacity: 0.7;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -269,12 +257,13 @@ async function handleLogin() {
 .error-banner {
   width: 100%;
   max-width: 310px;
-  background-color: #fff2f2;
-  border: 1px solid #ffcdd2;
-  color: #c62828;
+  background-color: rgba(220, 38, 38, 0.15);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  color: #F87171;
   padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 13px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -284,7 +273,7 @@ async function handleLogin() {
 .btn-clear-error {
   background: none;
   border: none;
-  color: #c62828;
+  color: #F87171;
   font-size: 14px;
   cursor: pointer;
   padding: 0 4px;
@@ -301,6 +290,8 @@ async function handleLogin() {
   .card-left-panel {
     flex: none;
     padding: 32px 24px;
+    border-right: none;
+    border-bottom: 1px solid #2A3647;
   }
 
   .welcome-heading {

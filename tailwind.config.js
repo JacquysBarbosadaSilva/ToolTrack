@@ -16,8 +16,8 @@ export default {
         },
 
         canvas: {
-          bg: '#FAF7F7',
-          card: '#FFFFFF',
+          bg: '#0F1620',
+          card: '#18212E',
         },
 
         brand: {
@@ -43,33 +43,42 @@ export default {
 
         status: {
           normal: {
-            bg: '#F0FDF4',
-            border: '#BBF7D0',
-            text: '#15803D',
+            bg: 'rgba(22, 163, 74, 0.15)',
+            border: 'rgba(22, 163, 74, 0.35)',
+            text: '#4ADE80',
           },
           low: {
-            bg: '#FEFCE8',
-            border: '#FEF08A',
-            text: '#A16207',
+            bg: 'rgba(202, 138, 4, 0.15)',
+            border: 'rgba(202, 138, 4, 0.35)',
+            text: '#FDE047',
           },
           critical: {
-            bg: '#FEF2F2',
-            border: '#FECACA',
-            text: '#B91C1C',
+            bg: 'rgba(220, 38, 38, 0.15)',
+            border: 'rgba(220, 38, 38, 0.35)',
+            text: '#F87171',
           },
         },
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        mono: ['IBM Plex Mono', 'monospace'],
       },
       borderRadius: {
-        card: '0.75rem',
-        btn: '0.375rem',
+        none: '0',
+        sm: '0.125rem',
+        DEFAULT: '0.125rem',
+        md: '0.125rem',
+        lg: '0.125rem',
+        xl: '0.125rem',
+        '2xl': '0.125rem',
+        '3xl': '0.125rem',
+        card: '0.125rem',
+        btn: '0.125rem',
+        full: '9999px',
       },
       boxShadow: {
-        card: '0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04)',
-        xs: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+        card: 'none',
+        xs: 'none',
       },
     },
   },

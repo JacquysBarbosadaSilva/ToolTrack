@@ -1,20 +1,20 @@
 <template>
-  <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-xs">
+  <div class="bg-[#18212E] rounded-none p-3 sm:p-4 border border-[#2A3647]">
 
-    <h2 class="text-xl font-bold text-slate-900 mb-4 tracking-tight">
+    <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300 mb-2.5">
       {{ title }}
     </h2>
 
-    <form @submit.prevent="$emit('filter')" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+    <form @submit.prevent="$emit('filter')" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
       <slot />
 
       <div v-if="!hideSubmit" class="w-full">
         <button
           type="submit"
           :disabled="loading"
-          class="w-full h-10 px-6 py-2 bg-[#0B4FB3] hover:bg-[#093F8F] active:bg-[#073275] text-white font-semibold text-sm rounded-md shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-95"
+          class="w-full h-8 px-4 py-1.5 bg-[#0B4FB3] hover:bg-[#093F8F] active:bg-[#073275] border border-blue-500/60 text-white font-mono uppercase tracking-wider font-semibold text-xs rounded-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <span v-if="loading" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+          <span v-if="loading" class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
           <span>{{ loading ? 'Filtrando...' : submitLabel }}</span>
         </button>
       </div>

@@ -1,22 +1,18 @@
 <template>
-  <div class="space-y-6 pb-12 anim-fade-up">
+  <div class="space-y-4 pb-10 anim-fade-up">
 
     <div>
-      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-        Dashboard Overview
+      <h1 class="text-xl sm:text-2xl font-mono font-bold uppercase tracking-wider text-[#E6EBF2]">
+        Painel de Controle
       </h1>
-      <p class="text-sm text-slate-500 mt-1">
-        Métricas em tempo real para as unidades produtivas da ToolTrack.
-      </p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Faixa contínua de 4 KPIs -->
+    <div class="bg-[#18212E] border border-[#2A3647] rounded-none grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#2A3647]">
       <StatCard
         label="Armazenamento Total"
         :value="kpiItems.totalInventory.value"
-        :delta="kpiItems.totalInventory.delta"
         accent="blue"
-        :icon="Package"
         :loading="isLoading"
         :error="error"
         @retry="fetchDashboardData"
@@ -25,20 +21,16 @@
       <StatCard
         label="Alerta de baixo estoque"
         :value="kpiItems.lowStock.value"
-        :delta="kpiItems.lowStock.delta"
         accent="red"
-        :icon="AlertTriangle"
         :loading="isLoading"
         :error="error"
         @retry="fetchDashboardData"
       />
 
       <StatCard
-        label="Maquinas ativas"
+        label="Máquinas ativas"
         :value="kpiItems.activeMachines.value"
-        :delta="kpiItems.activeMachines.delta"
         accent="green"
-        :icon="Cpu"
         :loading="isLoading"
         :error="error"
         @retry="fetchDashboardData"
@@ -47,34 +39,11 @@
       <StatCard
         label="Tarefas de manutenção"
         :value="kpiItems.maintenanceTasks.value"
-        :delta="kpiItems.maintenanceTasks.delta"
         accent="dark"
-        :icon="Wrench"
         :loading="isLoading"
         :error="error"
         @retry="fetchDashboardData"
       />
-    </div>
-
-    <div class="space-y-3">
-      <h2 class="text-xl font-bold text-slate-900 tracking-tight">
-        Acessados recentemente
-      </h2>
-
-      <router-link
-        to="/producao"
-        class="w-64 bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col items-center justify-center text-center hover:border-blue-400 hover:shadow-sm transition-all group cursor-pointer"
-      >
-        <div class="text-[#0B4FB3]">
-          <Boxes class="w-7 h-7" />
-        </div>
-        <span class="font-bold text-sm text-slate-900 mt-2">
-          Produtos
-        </span>
-        <span class="text-[10px] text-slate-500 mt-1 leading-normal">
-          Cadastre e gerencie seus produtos
-        </span>
-      </router-link>
     </div>
 
     <FilterBar
@@ -105,7 +74,7 @@
       />
 
       <div>
-        <label class="block text-xs font-medium text-slate-700 mb-1.5">
+        <label class="block text-[11px] font-mono uppercase tracking-wider font-semibold text-slate-400 mb-1">
           Data
         </label>
         <div class="relative">
@@ -113,9 +82,9 @@
             v-model="filters.data"
             type="text"
             placeholder="dd/mm/aaaa"
-            class="w-full px-4 py-2 pr-9 text-xs font-normal text-slate-800 bg-white border border-slate-300 rounded-full focus:bg-white focus:border-[#0B4FB3] focus:ring-2 focus:ring-[#0B4FB3]/20 outline-none transition-all placeholder:text-slate-400 shadow-xs"
+            class="w-full px-3 py-2 pr-8 text-xs font-mono tabular-nums text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all placeholder:text-slate-500"
           />
-          <div class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+          <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
             <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
             </svg>
@@ -124,44 +93,80 @@
       </div>
     </FilterBar>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-      <PieChart
-        title="Categoria"
-        :data="pieData"
-        :loading="isLoading"
-        :error="error"
-        @retry="fetchDashboardData"
-      />
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
 
       <BarChart
         title="Turno"
         :data="barData"
         :loading="isLoading"
         :error="error"
+        class="lg:col-span-2"
+        @retry="fetchDashboardData"
+      />
+
+      <PieChart
+        title="Categoria"
+        :data="pieData"
+        :loading="isLoading"
+        :error="error"
+        class="lg:col-span-1"
         @retry="fetchDashboardData"
       />
     </div>
 
-    <ExportBar
-      title="Exportar Relatório"
-      class="no-print"
-      :loading-pdf="exportingPdf"
-      :loading-excel="exportingExcel"
-      :loading-print="printing"
-      @export-pdf="handleExportPdf"
-      @export-excel="handleExportExcel"
-      @print="handlePrint"
-    />
-
+    <!-- Tabela Estoque com Ações de Exportação Integradas no Cabeçalho -->
     <DataTable
-      title="Estoque"
+      title="ESTOQUE"
       :columns="tableColumns"
       :items="filteredInventory"
       :loading="isLoading || isTableLoading"
       :error="tableError || error"
       @retry="fetchDashboardData"
     >
+      <template #actions>
+        <div class="flex items-center gap-2 no-print">
+          <button
+            type="button"
+            :disabled="exportingExcel"
+            @click="handleExportExcel"
+            class="px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-sm bg-[#0B4FB3] hover:bg-[#093F8F] text-white flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+            title="Exportar dados para Excel (.xlsx)"
+          >
+            <FileSpreadsheet class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline">Exportar Excel</span>
+          </button>
+
+          <button
+            type="button"
+            :disabled="exportingPdf"
+            @click="handleExportPdf"
+            class="px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-sm bg-[#131B26] hover:bg-[#222E3F] text-slate-300 hover:text-white border border-[#2A3647] flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+            title="Exportar relatório para PDF (.pdf)"
+          >
+            <FileText class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline">Exportar PDF</span>
+          </button>
+
+          <button
+            type="button"
+            :disabled="printing"
+            @click="handlePrint"
+            class="px-2 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-sm text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+            title="Imprimir relatório"
+          >
+            <Printer class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline">Imprimir</span>
+          </button>
+        </div>
+      </template>
+
+      <template #cell-sku="{ value }">
+        <span class="font-mono tabular-nums text-blue-400 font-semibold">{{ value }}</span>
+      </template>
+
+      <template #cell-categoria="{ value }">
+        <span class="text-slate-200 font-sans">{{ value }}</span>
+      </template>
 
       <template #cell-turno="{ value }">
         <ShiftBadge :shift="value" />
@@ -172,11 +177,11 @@
       </template>
 
       <template #cell-quantidade="{ value }">
-        <span>{{ Number(value || 0).toLocaleString('pt-BR') }}</span>
+        <span class="font-mono tabular-nums font-semibold">{{ Number(value || 0).toLocaleString('pt-BR') }}</span>
       </template>
 
       <template #cell-dataCadastro="{ value }">
-        <span>{{ value || '-' }}</span>
+        <span class="font-mono tabular-nums text-slate-400">{{ value || '-' }}</span>
       </template>
     </DataTable>
   </div>
@@ -186,11 +191,9 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import {
-  Package,
-  AlertTriangle,
-  Cpu,
-  Wrench,
-  Boxes
+  FileSpreadsheet,
+  FileText,
+  Printer
 } from 'lucide-vue-next'
 import { useDashboardStore } from '@/stores/dashboardStore'
 import { useAuthStore } from '@/stores/authStore'
@@ -200,7 +203,6 @@ import {
   BaseSelect,
   PieChart,
   BarChart,
-  ExportBar,
   DataTable,
   ShiftBadge,
   StatusBadge,
@@ -232,12 +234,12 @@ const exportingExcel = ref<boolean>(false)
 const printing = ref<boolean>(false)
 
 const tableColumns: ColumnDefinition[] = [
-  { key: 'sku', label: 'SKU', align: 'center' },
-  { key: 'categoria', label: 'Categoria', align: 'center' },
+  { key: 'sku', label: 'SKU', align: 'left' },
+  { key: 'categoria', label: 'Categoria', align: 'left' },
   { key: 'turno', label: 'Turno', align: 'center' },
-  { key: 'quantidade', label: 'Quantidade', align: 'center' },
+  { key: 'quantidade', label: 'Quantidade', align: 'right' },
   { key: 'status', label: 'Status', align: 'center' },
-  { key: 'dataCadastro', label: 'Data Cadastro', align: 'center' }
+  { key: 'dataCadastro', label: 'Data Cadastro', align: 'right' }
 ]
 
 const kpiItems = computed(() => {

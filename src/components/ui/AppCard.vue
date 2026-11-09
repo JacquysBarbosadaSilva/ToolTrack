@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-white border border-slate-200 rounded-xl shadow-xs transition-all"
+    class="bg-[#18212E] border border-[#2A3647] rounded-none transition-all text-[#E6EBF2]"
     :class="[
       cardClass
     ]"
@@ -8,15 +8,15 @@
 
     <header
       v-if="$slots.header || title"
-      class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#2A3647] bg-[#1C2636] rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-2"
     >
       <slot name="header">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
+          <h2 class="text-sm font-mono font-bold uppercase tracking-wider text-[#E6EBF2] flex items-center gap-2">
             <slot name="icon" />
             <span>{{ title }}</span>
           </h2>
-          <p v-if="subtitle" class="text-xs text-slate-500 mt-0.5">
+          <p v-if="subtitle" class="text-xs text-slate-400 mt-0.5 font-sans">
             {{ subtitle }}
           </p>
         </div>
@@ -26,13 +26,13 @@
       </slot>
     </header>
 
-    <div :class="noPadding ? '' : (paddingClass || 'p-5 sm:p-6')">
+    <div :class="noPadding ? '' : (paddingClass || 'p-3.5 sm:p-4')">
       <slot />
     </div>
 
     <footer
       v-if="$slots.footer"
-      class="px-5 sm:px-6 py-3 border-t border-slate-100 bg-slate-50/50 rounded-b-xl"
+      class="px-3.5 sm:px-4 py-2.5 border-t border-[#2A3647] bg-[#131B26] rounded-none"
     >
       <slot name="footer" />
     </footer>
@@ -52,7 +52,7 @@ withDefaults(
     title: '',
     subtitle: '',
     noPadding: false,
-    paddingClass: 'p-5 sm:p-6',
+    paddingClass: 'p-3.5 sm:p-4',
     cardClass: ''
   }
 )

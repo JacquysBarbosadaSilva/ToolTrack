@@ -1,34 +1,28 @@
 <template>
-  <div class="space-y-6 pb-12 anim-fade-up">
+  <div class="space-y-4 pb-10 anim-fade-up">
 
-    <header class="pb-4 border-b border-slate-200/80">
-      <h2 class="text-lg font-bold text-slate-900 tracking-tight">
-        ToolTrack
-      </h2>
-    </header>
-
-    <div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+    <header class="pb-3 border-b border-[#2A3647]">
+      <h1 class="text-xl sm:text-2xl font-bold font-mono uppercase tracking-wider text-[#E6EBF2]">
         Gerenciar Usuários
       </h1>
-      <p class="text-sm text-slate-500 mt-1">
-        Manage system access and roles.
+      <p class="text-xs text-slate-400 mt-0.5 font-sans">
+        Gerencie o acesso e as funções do sistema.
       </p>
-    </div>
+    </header>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
       <div class="lg:col-span-5 xl:col-span-4">
-        <AppCard padding-class="p-6">
+        <AppCard padding-class="p-4 sm:p-5">
 
-          <h2 class="text-base font-bold text-slate-900 pb-3 border-b border-slate-200/80 mb-5">
+          <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300 pb-2.5 border-b border-[#2A3647] mb-4">
             Adicionar novo usuário
           </h2>
 
-          <form @submit.prevent="handleCreateUser" class="space-y-4">
+          <form @submit.prevent="handleCreateUser" class="space-y-3.5">
 
             <div>
-              <label for="new-user-name" class="block text-xs font-mono font-medium text-slate-500 mb-1.5">
+              <label for="new-user-name" class="block text-[11px] font-mono uppercase tracking-wider font-semibold text-slate-400 mb-1">
                 Nome completo
               </label>
               <div class="relative">
@@ -38,14 +32,14 @@
                   v-model="newUserForm.name"
                   type="text"
                   required
-                  placeholder="User"
-                  class="w-full pl-10 pr-3.5 py-2 text-xs font-normal text-slate-800 bg-white border border-slate-200 rounded-lg focus:bg-white focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3]/20 outline-none transition-all placeholder:text-slate-400"
+                  placeholder="Ex: Nome do Usuário"
+                  class="w-full pl-10 pr-3.5 py-2 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all placeholder:text-slate-500 font-sans"
                 />
               </div>
             </div>
 
             <div>
-              <label for="new-user-email" class="block text-xs font-mono font-medium text-slate-500 mb-1.5">
+              <label for="new-user-email" class="block text-[11px] font-mono uppercase tracking-wider font-semibold text-slate-400 mb-1">
                 Email
               </label>
               <div class="relative">
@@ -55,14 +49,14 @@
                   v-model="newUserForm.email"
                   type="email"
                   required
-                  placeholder="user@email.com"
-                  class="w-full pl-10 pr-3.5 py-2 text-xs font-normal text-slate-800 bg-white border border-slate-200 rounded-lg focus:bg-white focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3]/20 outline-none transition-all placeholder:text-slate-400"
+                  placeholder="exemplo@email.com"
+                  class="w-full pl-10 pr-3.5 py-2 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all placeholder:text-slate-500 font-sans"
                 />
               </div>
             </div>
 
             <div>
-              <label for="new-user-role" class="block text-xs font-mono font-medium text-slate-500 mb-1.5">
+              <label for="new-user-role" class="block text-[11px] font-mono uppercase tracking-wider font-semibold text-slate-400 mb-1">
                 Cargo
               </label>
               <div class="relative">
@@ -70,17 +64,17 @@
                 <select
                   id="new-user-role"
                   v-model="newUserForm.role"
-                  class="w-full pl-10 pr-8 py-2 text-xs font-normal text-slate-800 bg-white border border-slate-200 rounded-lg focus:bg-white focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3]/20 outline-none transition-all appearance-none cursor-pointer"
+                  class="w-full pl-10 pr-8 py-2 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all appearance-none cursor-pointer font-sans"
                 >
-                  <option value="USER">Funcionário</option>
-                  <option value="ADMIN">Admin</option>
+                  <option value="USER" class="bg-[#18212E] text-slate-200">Funcionário</option>
+                  <option value="ADMIN" class="bg-[#18212E] text-slate-200">Admin</option>
                 </select>
                 <ChevronDown class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
             <div>
-              <label for="new-user-password" class="block text-xs font-mono font-medium text-slate-500 mb-1.5">
+              <label for="new-user-password" class="block text-[11px] font-mono uppercase tracking-wider font-semibold text-slate-400 mb-1">
                 Senha
               </label>
               <div class="relative">
@@ -92,19 +86,19 @@
                   required
                   minlength="6"
                   placeholder="••••••••"
-                  class="w-full pl-10 pr-3.5 py-2 text-xs font-normal text-slate-800 bg-white border border-slate-200 rounded-lg focus:bg-white focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3]/20 outline-none transition-all placeholder:text-slate-400"
+                  class="w-full pl-10 pr-3.5 py-2 text-xs font-mono text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all placeholder:text-slate-500"
                 />
               </div>
             </div>
 
-            <div class="pt-2">
+            <div class="pt-1.5">
               <BaseButton
                 type="submit"
                 id="btn-save-user"
                 :loading="isSaving"
                 :disabled="isSaving"
                 :icon="UserPlus"
-                button-class="w-full !bg-[#111B2E] hover:!bg-[#1E293B] text-white font-medium py-2.5 rounded-lg text-xs sm:text-sm shadow-xs"
+                button-class="w-full"
               >
                 Salvar Usuário
               </BaseButton>
@@ -116,123 +110,125 @@
       <div class="lg:col-span-7 xl:col-span-8">
         <AppCard :no-padding="true" card-class="overflow-hidden">
 
-          <div class="p-5 border-b border-slate-200/80 flex items-center justify-between gap-4">
-            <h2 class="text-base font-bold text-slate-900">
-              Usuários
+          <div class="p-3 sm:p-4 border-b border-[#2A3647] flex items-center justify-between gap-3">
+            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+              Usuários Cadastrados
             </h2>
 
-            <div class="relative w-56 sm:w-64">
+            <div class="relative w-52 sm:w-64">
               <Search class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="search-users-input"
                 v-model="searchQuery"
                 type="text"
-                placeholder="Search users..."
-                class="w-full pl-8 pr-3 py-1.5 text-xs font-normal text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0B4FB3] focus:border-[#0B4FB3] transition-all placeholder:text-slate-400"
+                placeholder="Buscar usuários..."
+                class="w-full pl-8 pr-3 py-1.5 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all placeholder:text-slate-500 font-sans"
               />
             </div>
           </div>
 
-          <div v-if="isLoading" class="p-6 space-y-4">
-            <div v-for="n in 3" :key="`sk-user-${n}`" class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+          <div v-if="isLoading" class="p-4 space-y-3">
+            <div v-for="n in 3" :key="`sk-user-${n}`" class="flex items-center justify-between py-2 border-b border-[#2A3647] last:border-0">
               <div class="flex items-center gap-3">
-                <SkeletonBlock class="w-8 h-8 rounded-full" />
+                <SkeletonBlock class="w-7 h-7 rounded-sm" />
                 <div class="space-y-1.5">
-                  <SkeletonBlock class="h-3.5 w-32 rounded" />
-                  <SkeletonBlock class="h-3 w-40 rounded" />
+                  <SkeletonBlock class="h-3.5 w-32 rounded-sm" />
+                  <SkeletonBlock class="h-3 w-40 rounded-sm" />
                 </div>
               </div>
-              <SkeletonBlock class="h-5 w-16 rounded" />
-              <SkeletonBlock class="h-4 w-12 rounded" />
+              <SkeletonBlock class="h-4 w-16 rounded-sm" />
+              <SkeletonBlock class="h-4 w-12 rounded-sm" />
               <div class="flex items-center gap-2">
-                <SkeletonBlock class="h-6 w-14 rounded-full" />
-                <SkeletonBlock class="h-6 w-6 rounded" />
+                <SkeletonBlock class="h-5 w-12 rounded-sm" />
+                <SkeletonBlock class="h-5 w-5 rounded-sm" />
               </div>
             </div>
           </div>
 
-          <div v-else-if="error" class="p-6">
+          <div v-else-if="error" class="p-4">
             <ErrorState :message="error" @retry="fetchUsers" />
           </div>
 
-          <div v-else-if="filteredUsers.length === 0" class="p-6">
+          <div v-else-if="filteredUsers.length === 0" class="p-4">
             <EmptyState title="Nenhum registro encontrado" />
           </div>
 
           <div v-else class="overflow-x-auto min-h-[220px]">
-            <table class="w-full text-left">
-              <thead>
-                <tr class="bg-slate-50/50 border-b border-slate-200/80 text-xs font-mono font-medium text-slate-500">
-                  <th scope="col" class="py-3 px-6 text-left">User</th>
-                  <th scope="col" class="py-3 px-4 text-center">Cargo</th>
-                  <th scope="col" class="py-3 px-4 text-center">Status</th>
-                  <th scope="col" class="py-3 px-6 text-center">Ações</th>
+            <table class="w-full text-left select-text">
+              <thead class="sticky top-0 bg-[#1C2636] border-b border-[#2A3647]">
+                <tr class="text-xs font-mono font-semibold text-slate-300 uppercase tracking-wider">
+                  <th scope="col" class="py-2.5 px-4 text-left border-r border-[#2A3647]/40">USUÁRIO</th>
+                  <th scope="col" class="py-2.5 px-3 text-center border-r border-[#2A3647]/40">Cargo</th>
+                  <th scope="col" class="py-2.5 px-3 text-center border-r border-[#2A3647]/40">Status</th>
+                  <th scope="col" class="py-2.5 px-4 text-center">Ações</th>
                 </tr>
               </thead>
 
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="divide-y divide-[#2A3647]">
                 <tr
                   v-for="user in filteredUsers"
                   :key="user.id"
-                  class="hover:bg-slate-50/50 transition-colors"
+                  class="h-11 even:bg-[#151D28] odd:bg-[#18212E] hover:bg-[#1F2B3D] transition-colors"
                 >
 
-                  <td class="py-4 px-6">
-                    <div class="flex items-center gap-3">
+                  <td class="py-2.5 px-4 border-r border-[#2A3647]/30">
+                    <div class="flex items-center gap-2.5">
                       <div
-                        class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs select-none shrink-0"
-                        :class="user.role === 'ADMIN' || user.role === 'admin' ? 'bg-[#111B2E] text-white' : 'bg-slate-200 text-slate-700'"
+                        class="w-7 h-7 rounded-sm flex items-center justify-center font-bold text-xs select-none shrink-0 font-mono"
+                        :class="user.role === 'ADMIN' || user.role === 'admin' ? 'bg-[#0B4FB3] text-white' : 'bg-slate-700 text-slate-200'"
                       >
                         {{ ((user.name || user.nome || 'U')[0]).toUpperCase() }}
                       </div>
                       <div class="min-w-0">
-                        <p class="font-semibold text-xs sm:text-sm text-slate-900 truncate">
+                        <p class="font-semibold text-xs text-[#E6EBF2] truncate font-sans">
                           {{ user.name || user.nome }}
                         </p>
-                        <p class="text-[11px] text-slate-500 truncate">
+                        <p class="text-[11px] font-mono text-slate-400 truncate">
                           {{ user.email }}
                         </p>
                       </div>
                     </div>
                   </td>
 
-                  <td class="py-4 px-4 text-center">
+                  <td class="py-2.5 px-3 text-center border-r border-[#2A3647]/30">
                     <span
-                      class="inline-flex items-center justify-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider"
-                      :class="user.role === 'ADMIN' || user.role === 'admin' ? 'bg-[#EEF2FF] text-[#4F46E5]' : 'bg-slate-100 text-slate-600'"
+                      class="inline-flex items-center justify-center px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold tracking-wider border"
+                      :class="user.role === 'ADMIN' || user.role === 'admin' ? 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300' : 'bg-slate-700/20 border-slate-600/40 text-slate-300'"
                     >
                       {{ user.role.toUpperCase() }}
                     </span>
                   </td>
 
-                  <td class="py-4 px-4 text-center">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                  <td class="py-2.5 px-3 text-center border-r border-[#2A3647]/30">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider" :class="user.status === 'Online' || user.ativo !== false ? 'text-emerald-400' : 'text-slate-400'">
                       <span
-                        class="w-2 h-2 rounded-full shrink-0"
-                        :class="user.status === 'Online' || user.ativo !== false ? 'bg-emerald-500' : 'bg-slate-400'"
+                        class="w-2 h-2 rounded-none shrink-0"
+                        :class="user.status === 'Online' || user.ativo !== false ? 'bg-emerald-400' : 'bg-slate-400'"
                       ></span>
                       <span>{{ user.status || (user.ativo !== false ? 'Online' : 'Offline') }}</span>
                     </span>
                   </td>
 
-                  <td class="py-4 px-6 text-center">
-                    <div class="inline-flex items-center justify-center gap-2">
+                  <td class="py-2.5 px-4 text-center">
+                    <div class="inline-flex items-center justify-center gap-1.5">
                       <button
                         type="button"
                         @click="openEditModal(user)"
-                        class="rounded-full border border-slate-300 px-3.5 py-0.5 text-xs font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
+                        class="w-7 h-7 rounded-sm border border-[#2A3647] bg-[#131B26] hover:bg-[#222E3F] text-slate-400 hover:text-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+                        title="Editar"
+                        aria-label="Editar"
                       >
-                        Editar
+                        <Pencil class="w-3.5 h-3.5" />
                       </button>
 
                       <button
                         type="button"
                         @click="confirmDeleteUser(user)"
-                        class="w-5 h-5 rounded bg-red-500 hover:bg-red-600 active:bg-red-700 flex items-center justify-center text-white transition-colors cursor-pointer shadow-2xs"
-                        title="Remover usuário"
-                        aria-label="Remover usuário"
+                        class="w-7 h-7 rounded-sm border border-[#2A3647] bg-[#131B26] hover:bg-red-950/40 hover:border-red-500/40 text-slate-400 hover:text-red-400 flex items-center justify-center transition-colors cursor-pointer"
+                        title="Excluir"
+                        aria-label="Excluir"
                       >
-                        <X class="w-3 h-3 stroke-[2.5]" />
+                        <Trash2 class="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </td>
@@ -241,7 +237,7 @@
             </table>
           </div>
 
-          <div class="py-4 border-t border-slate-200/80 text-center text-xs text-slate-500">
+          <div class="py-2.5 border-t border-[#2A3647] text-center text-xs font-mono text-slate-400">
             Mostrando {{ filteredUsers.length }} de {{ users.length }} usuário(s)
           </div>
         </AppCard>
@@ -252,27 +248,27 @@
       <Transition name="modal">
       <div
         v-if="isEditModalOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80"
         @click.self="isEditModalOpen = false"
       >
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden anim-scale-in">
-          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="text-base font-bold text-slate-900">
+        <div class="bg-[#18212E] rounded-sm max-w-md w-full border border-[#2A3647] overflow-hidden">
+          <div class="px-4 py-3 border-b border-[#2A3647] flex items-center justify-between">
+            <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-[#E6EBF2]">
               Editar Usuário
             </h3>
             <button
               type="button"
               @click="isEditModalOpen = false"
-              class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              class="w-7 h-7 rounded-sm flex items-center justify-center text-slate-400 hover:text-white hover:bg-[#222E3F] transition-colors cursor-pointer"
             >
               <X class="w-4 h-4" />
             </button>
           </div>
 
-          <form @submit.prevent="handleSaveEditUser" class="p-6 space-y-4">
+          <form @submit.prevent="handleSaveEditUser" class="p-4 space-y-3">
 
             <div>
-              <label for="edit-user-name" class="block text-xs font-semibold text-slate-700 mb-1">
+              <label for="edit-user-name" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300 mb-1">
                 Nome completo *
               </label>
               <input
@@ -280,12 +276,12 @@
                 v-model="editForm.name"
                 type="text"
                 required
-                class="w-full px-3 py-2 text-xs font-normal text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3]/20 outline-none transition-all"
+                class="w-full px-3 py-2 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3] outline-none transition-all placeholder:text-slate-500 font-sans"
               />
             </div>
 
             <div>
-              <label for="edit-user-email" class="block text-xs font-semibold text-slate-700 mb-1">
+              <label for="edit-user-email" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300 mb-1">
                 Email *
               </label>
               <input
@@ -293,18 +289,18 @@
                 v-model="editForm.email"
                 type="email"
                 required
-                class="w-full px-3 py-2 text-xs font-normal text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3]/20 outline-none transition-all"
+                class="w-full px-3 py-2 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3] outline-none transition-all placeholder:text-slate-500 font-sans"
               />
             </div>
 
             <div>
-              <label for="edit-user-role" class="block text-xs font-semibold text-slate-700 mb-1">
+              <label for="edit-user-role" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300 mb-1">
                 Cargo *
               </label>
               <select
                 id="edit-user-role"
                 v-model="editForm.role"
-                class="w-full px-3 py-2 text-xs font-normal text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3]/20 outline-none transition-all"
+                class="w-full px-3 py-2 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3] outline-none transition-all font-sans"
               >
                 <option value="USER">Funcionário (USER)</option>
                 <option value="ADMIN">Admin (ADMIN)</option>
@@ -312,13 +308,13 @@
             </div>
 
             <div>
-              <label for="edit-user-status" class="block text-xs font-semibold text-slate-700 mb-1">
+              <label for="edit-user-status" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300 mb-1">
                 Status *
               </label>
               <select
                 id="edit-user-status"
                 v-model="editForm.status"
-                class="w-full px-3 py-2 text-xs font-normal text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3]/20 outline-none transition-all"
+                class="w-full px-3 py-2 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3] outline-none transition-all font-sans"
               >
                 <option value="Online">Online</option>
                 <option value="Offline">Offline</option>
@@ -326,7 +322,7 @@
             </div>
 
             <div>
-              <label for="edit-user-password" class="block text-xs font-semibold text-slate-700 mb-1">
+              <label for="edit-user-password" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300 mb-1">
                 Nova Senha (opcional)
               </label>
               <input
@@ -335,15 +331,15 @@
                 type="password"
                 minlength="6"
                 placeholder="Deixe em branco para não alterar"
-                class="w-full px-3 py-2 text-xs font-normal text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3]/20 outline-none transition-all placeholder:text-slate-400"
+                class="w-full px-3 py-2 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3] outline-none transition-all placeholder:text-slate-500"
               />
             </div>
 
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            <div class="pt-3 border-t border-[#2A3647] flex items-center justify-end gap-2">
               <button
                 type="button"
                 @click="isEditModalOpen = false"
-                class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-lg transition-colors cursor-pointer"
+                class="px-3 py-1.5 text-xs font-mono uppercase tracking-wider text-slate-300 hover:text-white bg-[#131B26] hover:bg-[#222E3F] border border-[#2A3647] rounded-sm transition-colors cursor-pointer"
               >
                 Cancelar
               </button>
@@ -367,49 +363,44 @@
       <Transition name="modal">
       <div
         v-if="isDeleteModalOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80"
         @click.self="isDeleteModalOpen = false"
       >
-        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden anim-scale-in">
-          <div class="p-6 text-center space-y-4">
-            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
-              <AlertTriangle class="w-6 h-6 stroke-[2]" />
-            </div>
+        <div class="bg-[#18212E] rounded-sm max-w-md w-full border border-[#2A3647] p-5 text-left anim-scale-in text-[#E6EBF2]">
+          <div class="flex items-center gap-2 pb-2.5 border-b border-[#2A3647]">
+            <AlertTriangle class="w-4 h-4 text-slate-300 shrink-0" />
+            <h3 class="text-sm font-mono font-bold uppercase tracking-wider text-[#E6EBF2]">
+              Excluir Usuário
+            </h3>
+          </div>
 
-            <div>
-              <h3 class="text-base font-bold text-slate-900">
-                Excluir Usuário
-              </h3>
-              <p class="text-xs text-slate-500 mt-2">
-                Tem certeza de que deseja excluir o usuário
-                <strong class="text-slate-800 font-semibold">{{ userToDelete?.name || userToDelete?.nome }}</strong>
-                ({{ userToDelete?.email }})?
-              </p>
-              <p class="text-[11px] text-red-500 mt-1 font-medium">
-                Esta ação não pode ser desfeita.
-              </p>
-            </div>
+          <div class="py-4 space-y-2">
+            <p class="text-xs text-slate-300 font-sans leading-relaxed">
+              O usuário <strong class="text-[#E6EBF2] font-mono">{{ userToDelete?.name || userToDelete?.nome }}</strong> ({{ userToDelete?.email }}) e seus dados de acesso serão removidos permanentemente.
+            </p>
+            <p class="text-[11px] text-slate-400 font-mono">
+              Esta ação não pode ser desfeita.
+            </p>
+          </div>
 
-            <div class="pt-3 flex items-center justify-center gap-3">
-              <button
-                type="button"
-                @click="isDeleteModalOpen = false"
-                class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-lg transition-colors cursor-pointer"
-              >
-                Cancelar
-              </button>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#2A3647]">
+            <button
+              type="button"
+              @click="isDeleteModalOpen = false"
+              class="h-11 px-4 text-xs font-mono uppercase tracking-wider font-semibold text-slate-300 hover:text-white bg-[#131B26] hover:bg-[#1E293B] border border-[#2A3647] rounded-sm transition-colors cursor-pointer flex items-center justify-center"
+            >
+              Cancelar
+            </button>
 
-              <BaseButton
-                type="button"
-                variant="primary"
-                button-class="!bg-red-600 hover:!bg-red-700 text-white"
-                :loading="isDeleting"
-                :disabled="isDeleting"
-                @click="handleExecuteDelete"
-              >
-                Sim, Excluir
-              </BaseButton>
-            </div>
+            <button
+              type="button"
+              :disabled="isDeleting"
+              @click="handleExecuteDelete"
+              class="h-11 px-4 text-xs font-mono uppercase tracking-wider font-semibold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 rounded-sm transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
+            >
+              <span v-if="isDeleting" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <span v-else>Excluir</span>
+            </button>
           </div>
         </div>
       </div>
@@ -431,7 +422,9 @@ import {
   UserPlus,
   Search,
   X,
-  AlertTriangle
+  AlertTriangle,
+  Pencil,
+  Trash2
 } from 'lucide-vue-next'
 import { AppCard, BaseButton, SkeletonBlock, ErrorState, EmptyState } from '@/components/ui'
 import { useUsuariosStore } from '@/stores/usuariosStore'

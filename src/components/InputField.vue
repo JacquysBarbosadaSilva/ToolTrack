@@ -98,47 +98,48 @@ const isFocused = ref(false)
   display: flex;
   align-items: center;
   width: 100%;
-  height: 48px;
-  background-color: #ebe7e8;
-  border-radius: 9999px;
-  padding: 0 18px;
+  height: 42px;
+  background-color: #131B26;
+  border-radius: 2px;
+  padding: 0 14px;
   box-sizing: border-box;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  border: 1.5px solid transparent;
+  transition: all 0.15s ease;
+  border: 1px solid #2A3647;
 }
 
 .input-pill-wrapper:hover {
-  background-color: #e5e0e3;
+  background-color: #18212E;
+  border-color: #3B4B61;
 }
 
 .input-pill-wrapper.is-focused {
-  background-color: #f3eff1;
-  border-color: #13193a;
-  box-shadow: 0 0 0 3px rgba(19, 25, 58, 0.12);
+  background-color: #18212E;
+  border-color: #0B4FB3;
+  box-shadow: 0 0 0 1px #0B4FB3;
 }
 
 .input-pill-wrapper.has-error {
-  border-color: #e53e3e;
-  background-color: #fff5f5;
+  border-color: #DC2626;
+  background-color: rgba(220, 38, 38, 0.1);
 }
 
 .icon-slot {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 12px;
-  color: #717079;
+  margin-right: 10px;
+  color: #64748B;
   flex-shrink: 0;
 }
 
 .input-icon {
-  width: 20px;
-  height: 20px;
-  transition: color 0.2s ease;
+  width: 18px;
+  height: 18px;
+  transition: color 0.15s ease;
 }
 
 .input-pill-wrapper.is-focused .icon-slot {
-  color: #13193a;
+  color: #60A5FA;
 }
 
 .pill-input {
@@ -146,21 +147,21 @@ const isFocused = ref(false)
   border: none;
   outline: none;
   background: transparent;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  font-size: 15px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
   font-weight: 500;
-  color: #2b2b36;
+  color: #E6EBF2;
   width: 100%;
 }
 
 .pill-input::placeholder {
-  color: #75747e;
-  font-weight: 500;
+  color: #64748B;
+  font-weight: 400;
   opacity: 1;
 }
 
 .pill-input:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 </style>

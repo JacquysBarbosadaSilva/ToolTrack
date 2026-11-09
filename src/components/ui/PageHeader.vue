@@ -1,10 +1,10 @@
 <template>
-  <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
-      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+      <h1 class="text-xl sm:text-2xl font-bold font-mono uppercase tracking-wider text-[#E6EBF2]">
         {{ title }}
       </h1>
-      <p v-if="subtitle" class="text-sm text-slate-500 mt-1">
+      <p v-if="subtitle" class="text-xs text-slate-400 mt-0.5">
         {{ subtitle }}
       </p>
     </div>
