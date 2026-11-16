@@ -66,8 +66,8 @@
                   v-model="newUserForm.role"
                   class="w-full pl-10 pr-8 py-2 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all appearance-none cursor-pointer font-sans"
                 >
-                  <option value="USER" class="bg-[#18212E] text-slate-200">Funcionário</option>
-                  <option value="ADMIN" class="bg-[#18212E] text-slate-200">Admin</option>
+                  <option value="user" class="bg-[#18212E] text-slate-200">Funcionário</option>
+                  <option value="admin" class="bg-[#18212E] text-slate-200">Admin</option>
                 </select>
                 <ChevronDown class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
@@ -175,7 +175,7 @@
                     <div class="flex items-center gap-2.5">
                       <div
                         class="w-7 h-7 rounded-sm flex items-center justify-center font-bold text-xs select-none shrink-0 font-mono"
-                        :class="user.role === 'ADMIN' || user.role === 'admin' ? 'bg-[#0B4FB3] text-white' : 'bg-slate-700 text-slate-200'"
+                        :class="user.role === 'admin' ? 'bg-[#0B4FB3] text-white' : 'bg-slate-700 text-slate-200'"
                       >
                         {{ ((user.name || user.nome || 'U')[0]).toUpperCase() }}
                       </div>
@@ -192,10 +192,10 @@
 
                   <td class="py-2.5 px-3 text-center border-r border-[#2A3647]/30">
                     <span
-                      class="inline-flex items-center justify-center px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold tracking-wider border"
-                      :class="user.role === 'ADMIN' || user.role === 'admin' ? 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300' : 'bg-slate-700/20 border-slate-600/40 text-slate-300'"
+                      class="inline-flex items-center justify-center px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold tracking-wider border uppercase"
+                      :class="user.role === 'admin' ? 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300' : 'bg-slate-700/20 border-slate-600/40 text-slate-300'"
                     >
-                      {{ user.role.toUpperCase() }}
+                      {{ user.role }}
                     </span>
                   </td>
 
@@ -302,8 +302,8 @@
                 v-model="editForm.role"
                 class="w-full px-3 py-2 text-xs font-normal text-slate-200 bg-[#131B26] border border-[#2A3647] rounded-sm focus:border-[#0B4FB3] focus:ring-1 focus:ring-[#0B4FB3] outline-none transition-all font-sans"
               >
-                <option value="USER">Funcionário (USER)</option>
-                <option value="ADMIN">Admin (ADMIN)</option>
+                <option value="user">Funcionário (user)</option>
+                <option value="admin">Admin (admin)</option>
               </select>
             </div>
 
@@ -438,7 +438,7 @@ const { fetchUsers, addUser, updateUser, deleteUser } = usuariosStore
 const newUserForm = reactive<NewUserPayload>({
   name: '',
   email: '',
-  role: 'USER',
+  role: 'user',
   password: ''
 })
 
@@ -447,7 +447,7 @@ const editingUserId = ref<string | null>(null)
 const editForm = reactive<UpdateUserPayload>({
   name: '',
   email: '',
-  role: 'USER',
+  role: 'user',
   status: 'Online',
   password: ''
 })
@@ -468,7 +468,7 @@ async function handleCreateUser() {
     await addUser({ ...newUserForm })
     newUserForm.name = ''
     newUserForm.email = ''
-    newUserForm.role = 'USER'
+    newUserForm.role = 'user'
     newUserForm.password = ''
     showToast('Usuário cadastrado com sucesso!')
   } catch (err: any) {
@@ -480,7 +480,7 @@ function openEditModal(user: UserAccount) {
   editingUserId.value = user.id
   editForm.name = user.name || user.nome || ''
   editForm.email = user.email
-  editForm.role = (user.role || 'USER').toUpperCase() as any
+  editForm.role = user.role === 'admin' ? 'admin' : 'user'
   editForm.status = user.status || 'Online'
   editForm.password = ''
   isEditModalOpen.value = true

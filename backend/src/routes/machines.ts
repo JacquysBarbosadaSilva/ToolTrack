@@ -12,13 +12,26 @@ import { TABLES } from "../db/tables";
 import { requireAuth } from "../middleware/auth";
 import { validateBody } from "../middleware/validate";
 import { AppError } from "../middleware/errorHandler";
+import type { Machine, MachineOperationalStatus } from "../types/entities";
 
 const router = Router();
+
+const machineStatusEnum = z.enum([
+  "ativa",
+  "inativa",
+  "manutencao",
+  "parada",
+  "setup",
+  "Operacional",
+  "Parada",
+  "Manutenção",
+  "Setup",
+]);
 
 const createMachineSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  status: z.string().min(1),
+  status: machineStatusEnum,
   producaoHora: z.string().optional(),
   eficienciaOEE: z.string().optional(),
   extraInfo: z.string().optional(),
@@ -27,12 +40,37 @@ const createMachineSchema = z.object({
 
 const updateMachineSchema = z.object({
   name: z.string().min(1).optional(),
-  status: z.string().min(1).optional(),
+  status: machineStatusEnum.optional(),
   producaoHora: z.string().optional(),
   eficienciaOEE: z.string().optional(),
   extraInfo: z.string().optional(),
   setor: z.string().optional(),
 });
+
+function formatMachineOutput(m: Record<string, any>) {
+  const uiStatus =
+    m.status === "ativa"
+      ? "Operacional"
+      : m.status === "inativa" || m.status === "parada"
+      ? "Parada"
+      : m.status === "manutencao"
+      ? "Manutenção"
+      : m.status === "setup"
+      ? "Setup"
+      : m.status;
+
+  return {
+    id: m.id,
+    name: m.nome || m.name || m.id,
+    nome: m.nome || m.name || m.id,
+    status: uiStatus,
+    producaoHora: m.producaoHora || (uiStatus === "Parada" ? "0 unid." : "1,240 unid."),
+    eficienciaOEE: m.eficienciaOEE || (uiStatus === "Parada" ? "0%" : "94%"),
+    extraInfo: m.extraInfo || (m.setor ? `Setor: ${m.setor}` : "Status operacional"),
+    setor: m.setor,
+    updatedAt: m.updatedAt,
+  };
+}
 
 router.get("/", requireAuth, async (req, res, next) => {
   try {
@@ -64,15 +102,7 @@ router.get("/", requireAuth, async (req, res, next) => {
         }
         return true;
       })
-      .map((m) => ({
-        id: m.id,
-        name: m.nome || m.name || m.id,
-        status: m.status === "ativa" ? "Operacional" : m.status === "inativa" ? "Parada" : m.status,
-        producaoHora: m.producaoHora || (m.status === "inativa" ? "0 unid." : "1,240 unid."),
-        eficienciaOEE: m.eficienciaOEE || (m.status === "inativa" ? "0%" : "94%"),
-        extraInfo: m.extraInfo || `Atualizado: ${m.updatedAt ? new Date(m.updatedAt).toLocaleDateString("pt-BR") : "Hoje"}`,
-        setor: m.setor,
-      }));
+      .map(formatMachineOutput);
 
     return res.json({ machines: filtered, items: filtered });
   } catch (err) {
@@ -80,12 +110,39 @@ router.get("/", requireAuth, async (req, res, next) => {
   }
 });
 
+router.get("/:id", requireAuth, async (req, res, next) => {
+  try {
+    const result = await docClient.send(
+      new GetCommand({
+        TableName: TABLES.machines,
+        Key: { id: req.params.id },
+      })
+    );
+
+    if (!result.Item) {
+      throw new AppError(404, "MACHINE_NOT_FOUND", "Máquina não encontrada.");
+    }
+
+    const formatted = formatMachineOutput(result.Item);
+    return res.json({ machine: formatted, ...formatted });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.post("/", requireAuth, validateBody(createMachineSchema), async (req, res, next) => {
   try {
-    const item = {
-      ...req.body,
+    const now = new Date().toISOString();
+    const item: Machine = {
+      id: req.body.id,
       nome: req.body.name,
-      updatedAt: new Date().toISOString(),
+      name: req.body.name,
+      status: req.body.status as MachineOperationalStatus,
+      producaoHora: req.body.producaoHora,
+      eficienciaOEE: req.body.eficienciaOEE,
+      extraInfo: req.body.extraInfo,
+      setor: req.body.setor,
+      updatedAt: now,
     };
 
     await docClient.send(
@@ -95,7 +152,8 @@ router.post("/", requireAuth, validateBody(createMachineSchema), async (req, res
       })
     );
 
-    return res.status(201).json({ machine: item, ...item });
+    const formatted = formatMachineOutput(item);
+    return res.status(201).json({ machine: formatted, ...formatted });
   } catch (err) {
     return next(err);
   }
@@ -116,8 +174,8 @@ router.put("/:id", requireAuth, validateBody(updateMachineSchema), async (req, r
       throw new AppError(404, "MACHINE_NOT_FOUND", "Máquina não encontrada.");
     }
 
-    const updatedItem = {
-      ...existingResult.Item,
+    const updatedItem: Machine = {
+      ...(existingResult.Item as Machine),
       ...req.body,
       nome: req.body.name !== undefined ? req.body.name : existingResult.Item.nome,
       updatedAt: new Date().toISOString(),
@@ -130,7 +188,8 @@ router.put("/:id", requireAuth, validateBody(updateMachineSchema), async (req, r
       })
     );
 
-    return res.json({ machine: updatedItem, ...updatedItem });
+    const formatted = formatMachineOutput(updatedItem);
+    return res.json({ machine: formatted, ...formatted });
   } catch (err) {
     return next(err);
   }

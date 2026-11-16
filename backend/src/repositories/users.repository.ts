@@ -8,31 +8,24 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { docClient } from "../config/aws";
 import { TABLES } from "../db/tables";
+import { normalizeRole } from "../middleware/auth";
+import type { User, UserRecord, SafeUser } from "../types/entities";
 
-export interface UserRecord {
-  id: string;
-  nome: string;
-  email: string;
-  passwordHash: string;
-  role: "admin" | "operador" | "visualizador" | "ADMIN" | "USER" | string;
-  ativo: boolean;
-  cargo?: string;
-  telefone?: string;
-  departamento?: string;
-  localizacao?: string;
-  idFuncionario?: string;
-  createdAt: string;
-  updatedAt: string;
+export type { User, UserRecord, SafeUser };
+
+function normalizeUserRecord(item: Record<string, any>): UserRecord {
+  return {
+    ...(item as UserRecord),
+    role: normalizeRole(item.role),
+  };
 }
-
-export type SafeUser = Omit<UserRecord, "passwordHash"> & {
-  name: string;
-};
 
 export function toSafeUser(user: UserRecord): SafeUser {
   const { passwordHash: _, ...rest } = user;
+  const role = normalizeRole(rest.role);
   return {
     ...rest,
+    role,
     name: rest.nome,
   };
 }
@@ -52,7 +45,7 @@ export async function findByEmail(email: string): Promise<UserRecord | null> {
 
   const item = result.Items?.[0];
   if (!item) return null;
-  return item as UserRecord;
+  return normalizeUserRecord(item);
 }
 
 export async function findById(id: string): Promise<UserRecord | null> {
@@ -65,7 +58,7 @@ export async function findById(id: string): Promise<UserRecord | null> {
 
   const item = result.Item;
   if (!item) return null;
-  return item as UserRecord;
+  return normalizeUserRecord(item);
 }
 
 export async function findSafeById(id: string): Promise<SafeUser | null> {
@@ -75,27 +68,35 @@ export async function findSafeById(id: string): Promise<SafeUser | null> {
 }
 
 export async function create(user: UserRecord): Promise<UserRecord> {
+  const normalized: UserRecord = {
+    ...user,
+    role: normalizeRole(user.role),
+  };
   await docClient.send(
     new PutCommand({
       TableName: TABLES.users,
-      Item: user,
+      Item: normalized,
       ConditionExpression: "attribute_not_exists(id)",
     })
   );
 
-  return user;
+  return normalized;
 }
 
 export async function update(user: UserRecord): Promise<UserRecord> {
+  const normalized: UserRecord = {
+    ...user,
+    role: normalizeRole(user.role),
+  };
   await docClient.send(
     new PutCommand({
       TableName: TABLES.users,
-      Item: user,
+      Item: normalized,
       ConditionExpression: "attribute_exists(id)",
     })
   );
 
-  return user;
+  return normalized;
 }
 
 export async function deleteById(id: string): Promise<void> {
@@ -120,7 +121,7 @@ export async function listAll(): Promise<SafeUser[]> {
 
     const result = await docClient.send(new ScanCommand(scanInput));
     if (result.Items) {
-      items.push(...(result.Items as UserRecord[]));
+      items.push(...result.Items.map(normalizeUserRecord));
     }
     exclusiveStartKey = result.LastEvaluatedKey;
   } while (exclusiveStartKey);

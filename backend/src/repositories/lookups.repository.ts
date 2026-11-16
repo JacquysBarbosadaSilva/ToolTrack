@@ -1,13 +1,9 @@
 import { QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { docClient } from "../config/aws";
 import { TABLES } from "../db/tables";
+import type { Lookup, LookupItem, LookupType } from "../types/entities";
 
-export interface LookupItem {
-  tipo: "SETOR" | "CATEGORIA" | "TURNO";
-  valor: string;
-  ordem?: number;
-  ativo?: boolean;
-}
+export type { Lookup, LookupItem, LookupType };
 
 export interface LookupsResult {
   setores: string[];
@@ -15,7 +11,7 @@ export interface LookupsResult {
   turnos: string[];
 }
 
-export async function getLookupsByType(tipo: "SETOR" | "CATEGORIA" | "TURNO"): Promise<string[]> {
+export async function getLookupsByType(tipo: LookupType): Promise<string[]> {
   const result = await docClient.send(
     new QueryCommand({
       TableName: TABLES.lookups,

@@ -7,8 +7,10 @@
         "dev": "tsx watch src/server.ts",
         "start": "tsx src/server.ts",
         "tables:create": "tsx src/scripts/create-tables.ts",
+        "create-tables": "tsx src/scripts/create-tables.ts",
         "seed": "tsx src/scripts/seed.ts",
         "simulate": "tsx src/scripts/simulate.ts",
+        "type-check": "tsc --noEmit",
         "aws:check": "tsx -e \"import('./src/config/aws').then(m=>m.assertAwsConnection()).then(()=>console.log('AWS OK'))\""
     },
     "dependencies": {

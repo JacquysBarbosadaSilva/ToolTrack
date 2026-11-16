@@ -36,11 +36,20 @@ ToolTrack: controle de estoque e produção de ferramentas de usinagem.
 ### Dashboard
 - Apresentação de quatro indicadores de desempenho (KPIs): Total Inventory Items, Low Stock Alerts, Active Machines e Maintenance Tasks.
 - Exibição de variações percentuais e comparativos numéricos em relação a períodos anteriores.
-- Seção de atalhos rápidos com acesso direto à área de controle de produção e produtos.
-- Barra de filtros com seleção por Setor, Turno, Categoria e Data no formato brasileiro (`dd/mm/aaaa`).
-- Gráficos nativos em SVG: distribuição de estoque por Categoria (gráfico de pizza com legenda) e volume de produção por Turno (gráfico de barras verticais).
-- Barra de exportação com opções para download de relatórios nos formatos Excel (.xlsx) e PDF, além de acionamento do fluxo de impressão do navegador.
-- Tabela de controle de estoque de ferramentas com código SKU, descrição, categoria, turno, setor, quantidade formatada no padrão brasileiro, data de cadastro e badges coloridos para status (Normal, Baixo, Crítico).
+- Seção de atalhos rápidos com acesso direto à área de controle de produção, produtos e movimentações.
+- Barra de filtros com seleção por Setor, Turno, Categoria, Situação (`Todas`, `Normal`, `Baixo`, `Crítico` e `Somente abaixo do nível mínimo`) e Data no formato brasileiro (`dd/mm/aaaa`).
+- Bloco **Alertas de estoque** acima da tabela listando todos os itens com status `Baixo` ou `Crítico`, ordenados do mais crítico para o menos crítico, com ação de clique para filtrar e rolar diretamente até o produto na tabela.
+- Gráficos nativos em SVG: distribuição de estoque por Categoria (gráfico de pizza com legenda) e volume de produção por Turno (gráfico de barras verticais), sincronizados com os filtros ativos.
+- Barra de exportação com opções para download de relatórios nos formatos Excel (.xlsx) e PDF respeitando os filtros selecionados, além de acionamento do fluxo de impressão do navegador.
+- Tabela de controle de estoque de ferramentas com código SKU, descrição, categoria, turno, setor, quantidade formatada no padrão brasileiro, data de cadastro (`dd/mm/aaaa`) e badges coloridos para status (`Normal`, `Baixo`, `Crítico`), com mensagens distintas para catálogo vazio (`"Nenhum produto cadastrado. Cadastre um tipo de pastilha para começar"`) e filtro sem resultados (`"Nenhum produto encontrado para os filtros selecionados"`).
+
+### Histórico de Movimentações (`/movimentacoes`)
+- Listagem paginada por cursor em ordem cronológica inversa (movimentações mais recentes no topo).
+- Filtros combinados por Produto (busca por SKU ou nome), Período (data inicial e final no formato `dd/mm/aaaa`) e Tipo de movimentação (`Todos`, `Entrada`, `Saída`, `Ajuste`).
+- Tabela com Data/Hora (`dd/mm/aaaa HH:mm`), SKU, Produto, Tipo (badge colorido), Quantidade, evolução de saldo (`Saldo anterior → Saldo posterior`) e Usuário responsável.
+- Ficha detalhada completa em modal somente leitura ao clicar em qualquer linha da tabela.
+- Exportação dos dados filtrados nos formatos CSV (separador `;` e BOM UTF-8 compatível com Excel pt-BR) e PDF.
+- Garantia de imutabilidade das movimentações (RN13): ausência de rotas ou ações de edição/exclusão (`PUT`/`DELETE` retornam `405 Method Not Allowed`).
 
 ### Produção
 - Visão geral do inventário operacional de esteiras e máquinas da planta fabril.
@@ -273,22 +282,25 @@ Para conectar a aplicação ao Amazon DynamoDB utilizando as credenciais forneci
 
 ## Banco de Dados
 
-O projeto utiliza sete tabelas no Amazon DynamoDB, configuradas em modo de capacidade sob demanda (`PAY_PER_REQUEST`):
+O projeto utiliza oito tabelas no Amazon DynamoDB, configuradas em modo de capacidade sob demanda (`PAY_PER_REQUEST`), com contratos de entidades centralizados em `backend/src/types/entities.ts` e datas padronizadas (`YYYY-MM-DD` para datas sem hora e ISO 8601 UTC completo `YYYY-MM-DDTHH:mm:ss.sssZ` para instantes):
 
 | Tabela | Chave de Partição (PK) | Chave de Ordenação (SK) | Índices Secundários Globais (GSIs) | Finalidade |
 |---|---|---|---|---|
-| `tooltrack-users` | `id` (S) | Nenhuma | `email-index` (PK: `email`) | Armazenamento de contas de usuários, papéis de acesso e senhas criptografadas |
-| `tooltrack-products` | `sku` (S) | Nenhuma | `categoria-index` (PK: `categoria`, SK: `dataCadastro`)<br>`turno-index` (PK: `turno`, SK: `dataCadastro`)<br>`status-index` (PK: `status`, SK: `dataCadastro`) | Cadastro de ferramentas de usinagem, níveis de estoque e parâmetros de suprimento |
-| `tooltrack-production` | `turno` (S) | `dataId` (S) | `data-index` (PK: `data`, SK: `dataId`) | Histórico de volumes produzidos organizados por turno e data |
+| `tooltrack-users` | `id` (S) | Nenhuma | `email-index` (PK: `email`) | Armazenamento de contas de usuários, papéis de acesso (`admin` \| `user`) e senhas criptografadas |
+| `tooltrack-products` | `sku` (S) | Nenhuma | `categoria-index` (PK: `categoria`, SK: `dataCadastro`)<br>`turno-index` (PK: `turno`, SK: `dataCadastro`)<br>`status-index` (PK: `status`, SK: `dataCadastro`) | Cadastro de ferramentas de usinagem, níveis de estoque e parâmetros de suprimento (`dataCadastro` em `YYYY-MM-DD`) |
+| `tooltrack-production` | `turno` (S) | `dataId` (S) | `data-index` (PK: `data`, SK: `dataId`) | Histórico de volumes produzidos organizados por turno e data (`YYYY-MM-DD`) |
 | `tooltrack-machines` | `id` (S) | Nenhuma | `status-index` (PK: `status`) | Cadastro do parque fabril e cômputo do KPI de máquinas ativas |
-| `tooltrack-maintenance` | `id` (S) | Nenhuma | `status-data-index` (PK: `status`, SK: `dataPrevista`) | Ordens de manutenção para cômputo do KPI de tarefas pendentes |
+| `tooltrack-maintenance` | `id` (S) | Nenhuma | `status-data-index` (PK: `status`, SK: `dataPrevista`) | Ordens de manutenção para cômputo do KPI de tarefas pendentes (`dataPrevista` em `YYYY-MM-DD`) |
 | `tooltrack-lookups` | `tipo` (S) | `valor` (S) | Nenhum | Relação de domínios fixos para alimentação de selects (Setor, Categoria, Turno) |
 | `tooltrack-snapshots` | `metric` (S) | `data` (S) | Nenhum | Histórico de medições de métricas para cálculo de deltas comparativos nos KPIs |
+| `tooltrack-movements` | `sku` (S) | `dataHoraId` (S) | `data-index` (PK: `data`, SK: `dataHoraId`)<br>`tipo-index` (PK: `tipo`, SK: `dataHoraId`) | Histórico imutável de movimentações de estoque (`ENTRADA`, `SAIDA`, `AJUSTE`) com rastreabilidade de saldo anterior/posterior e usuário |
 
 ### Criação das Tabelas
 Para criar automaticamente todas as tabelas e índices secundários no DynamoDB, execute na pasta `backend/`:
 ```bash
 npm run tables:create
+# ou
+npm run create-tables
 ```
 
 ### Carga Inicial de Dados (Seed)
@@ -296,7 +308,7 @@ npm run tables:create
   ```bash
   npm run seed
   ```
-- **Seed Demonstrativo**: Popula o banco com ferramentas de exemplo, máquinas fabris, ordens de manutenção, apontamentos de produção e snapshots históricos:
+- **Seed Demonstrativo**: Popula o banco (de forma idempotente, apenas em tabelas vazias) com ferramentas de exemplo (incluindo itens com status `Normal`, `Baixo` e `Crítico`), ~30 movimentações de estoque nos últimos 30 dias coerentes com os saldos dos produtos, máquinas fabris, ordens de manutenção, apontamentos de produção e snapshots históricos:
   ```bash
   npm run seed -- --demo
   ```
@@ -326,8 +338,8 @@ O ToolTrack dispõe de um script dedicado (`backend/src/scripts/simulate.ts`) de
 
 ### O que o simulador executa:
 - **Apontamentos de Produção (`tooltrack-production`)**: Lançamentos periódicos de peças usinadas por turno (Manhã, Tarde, Noite), setor e máquina, atualizando em tempo real o gráfico de volume e produção.
-- **Desgaste e Consumo de Ferramentas (`tooltrack-products`)**: Redução gradativa do saldo de pastilhas com recálculo imediato de status (`Normal`, `Baixo`, `Crítico`), disparando alertas no painel.
-- **Recebimento de Lotes de Reposição (`tooltrack-products`)**: Simulação de chegada de insumos quando o estoque atinge faixas críticas, recompondo o saldo.
+- **Desgaste e Consumo de Ferramentas (`tooltrack-products` + `tooltrack-movements`)**: Redução gradativa do saldo de pastilhas com recálculo imediato de status (`Normal`, `Baixo`, `Crítico`) e gravação automática de movimentação do tipo `SAIDA` via `registerMovement` (usuário `"Sistema (simulação)"`).
+- **Recebimento de Lotes de Reposição (`tooltrack-products` + `tooltrack-movements`)**: Simulação de chegada de insumos quando o estoque atinge faixas críticas, recompondo o saldo e gravando movimentação do tipo `ENTRADA` via `registerMovement` (usuário `"Sistema (simulação)"`).
 - **Telemetria e Estado das Máquinas (`tooltrack-machines`)**: Atualização dinâmica da eficiência global (OEE %), produção hora e alternância de status operacional (`ativa`, `parada`, `manutencao`).
 - **Tarefas de Manutenção Preventiva (`tooltrack-maintenance`)**: Abertura e conclusão de ordens de serviço preventivas associadas a máquinas.
 
@@ -368,6 +380,7 @@ npm run simulate
 | `backend` | `npm --prefix backend run dev` | Inicia o servidor backend Express diretamente a partir da raiz |
 | `simulate` | `npm --prefix backend run simulate` | Executa o simulador de produção e estoque em tempo real |
 | `build` | `vite build` | Compila a aplicação e gera o pacote estático otimizado na pasta dist/ |
+| `type-check` | `npm --prefix backend run type-check` | Executa a checagem estática de tipos TypeScript do backend |
 | `preview` | `vite preview` | Executa um servidor HTTP local para inspecionar os arquivos gerados pelo build |
 
 ### Pasta backend/ (backend/package.json)
@@ -375,9 +388,10 @@ npm run simulate
 |---|---|---|
 | `dev` | `tsx watch src/server.ts` | Executa o backend com reinicialização automática a cada alteração no código |
 | `start` | `tsx src/server.ts` | Inicia a execução direta do servidor backend sem observador de alterações |
-| `simulate` | `tsx src/scripts/simulate.ts` | Executa o simulador contínuo de produção, estoque e telemetria |
-| `tables:create` | `tsx src/scripts/create-tables.ts` | Cria no DynamoDB todas as tabelas e índices ausentes definidos no projeto |
-| `seed` | `tsx src/scripts/seed.ts` | Insere os dados iniciais de administrador e lookups (suporta flag --demo) |
+| `simulate` | `tsx src/scripts/simulate.ts` | Executa o simulador contínuo de produção, estoque, movimentações e telemetria |
+| `tables:create` / `create-tables` | `tsx src/scripts/create-tables.ts` | Cria no DynamoDB todas as 8 tabelas e índices ausentes definidos no projeto |
+| `seed` | `tsx src/scripts/seed.ts` | Insere os dados iniciais de administrador e lookups (suporta flag `--demo`) |
+| `type-check` | `tsc --noEmit` | Verifica a tipagem estática de todo o código TypeScript do backend |
 | `aws:check` | `tsx -e "import('./src/config/aws').then(m=>m.assertAwsConnection()).then(()=>console.log('AWS OK'))"` | Verifica a validade das credenciais da AWS configuradas no arquivo backend/.env |
 
 ## Usuário Administrador Inicial
@@ -401,12 +415,14 @@ Todos os endpoints da API estão expostos sob o prefixo `/api` (com aliases dire
 | `POST` | `/api/auth/login` | Pública | Autentica e-mail e senha, retornando token JWT e dados do usuário |
 | `GET` | `/api/auth/me` | Bearer Token (JWT) | Recupera os dados cadastrais do usuário autenticado |
 | `GET` | `/api/lookups` | Bearer Token (JWT) | Lista os valores de domínio cadastrados para Setor, Categoria e Turno |
-| `GET` | `/api/dashboard` | Bearer Token (JWT) | Retorna os indicadores de KPI, dados para gráficos e lista de estoque filtrada |
-| `GET` | `/api/products` | Bearer Token (JWT) | Lista os produtos do estoque com suporte a filtros e paginação |
+| `GET` | `/api/dashboard` | Bearer Token (JWT) | Retorna os indicadores de KPI, alertas de estoque, dados para gráficos e total de produtos cadastrados |
+| `GET` | `/api/products` | Bearer Token (JWT) | Lista os produtos do estoque com suporte a filtros (`setor`, `turno`, `categoria`, `status`) e paginação |
 | `GET` | `/api/products/:sku` | Bearer Token (JWT) | Recupera os dados detalhados de um produto pelo seu SKU |
 | `POST` | `/api/products` | Bearer Token (JWT) | Cria um novo produto calculando automaticamente o status do estoque |
 | `PUT` | `/api/products/:sku` | Bearer Token (JWT) | Atualiza os campos cadastrais e recalcula o status de um produto |
 | `DELETE` | `/api/products/:sku` | Bearer Token (JWT) | Remove o produto informado do estoque |
+| `GET` | `/api/movements` | Bearer Token (JWT) | Lista o histórico de movimentações em ordem decrescente com filtros e paginação por cursor |
+| `GET` | `/api/movements/:id` | Bearer Token (JWT) | Retorna a ficha detalhada completa de uma movimentação específica |
 | `GET` | `/api/production` | Bearer Token (JWT) | Consulta registros de produção por turno, data ou intervalo |
 | `POST` | `/api/production` | Bearer Token (JWT) | Insere um novo apontamento de volume de produção |
 | `GET` | `/api/machines` | Bearer Token (JWT) | Lista as máquinas e esteiras cadastradas com filtros de status e busca |
@@ -422,18 +438,20 @@ Todos os endpoints da API estão expostos sob o prefixo `/api` (com aliases dire
 | `DELETE` | `/api/users/:id` | Bearer Token + Admin | Remove a conta de um usuário do sistema |
 | `GET` | `/api/export/products.xlsx` | Bearer Token (JWT) | Gera e faz stream de relatório do estoque em formato de planilha Excel |
 | `GET` | `/api/export/products.pdf` | Bearer Token (JWT) | Gera e faz stream de relatório do estoque formatado em documento PDF |
+| `GET` | `/api/export/movements.csv` | Bearer Token (JWT) | Exporta o histórico de movimentações filtrado em CSV (`;` + BOM UTF-8) |
+| `GET` | `/api/export/movements.pdf` | Bearer Token (JWT) | Exporta o histórico de movimentações filtrado em documento PDF |
 
 ## Autenticação e Perfis de Acesso
 
-- **Padrão de Autenticação**: Autenticação baseada em JSON Web Token (JWT). Ao efetuar login no endpoint `POST /api/auth/login`, o servidor gera um token assinado com a chave `JWT_SECRET`, contendo no payload o identificador do usuário (`sub`), e-mail (`email`), papel (`role`) e nome (`nome`).
+- **Padrão de Autenticação**: Autenticação baseada em JSON Web Token (JWT). Ao efetuar login no endpoint `POST /api/auth/login`, o servidor gera um token assinado com a chave `JWT_SECRET`, contendo no payload o identificador do usuário (`sub`), e-mail (`email`), papel normalizado em minúsculas (`role`: `"admin"` | `"user"`) e nome (`nome`).
 - **Envio do Token**: O cliente frontend armazena o token no `localStorage` e o injeta no cabeçalho `Authorization: Bearer <token>` em todas as requisições subsequentes via interceptor HTTP configurado em `src/services/api.ts`.
 - **Perfis de Usuário**:
   - `admin`: Possui acesso irrestrito ao sistema, incluindo a visualização, cadastro, edição e exclusão de contas no Gerenciador de Usuários.
-  - `operador` / `USER`: Possui permissão para visualização de dashboards, monitoramento de esteiras/máquinas, consulta de estoque e edição do próprio perfil.
+  - `user`: Possui permissão para visualização de dashboards, histórico de movimentações, monitoramento de esteiras/máquinas, consulta de estoque e edição do próprio perfil.
 - **Proteção no Frontend**: O roteador Vue Router (`src/router/index.ts`) intercepta todas as transições de página através de `router.beforeEach`. Usuários não autenticados são impedidos de acessar rotas internas e redirecionados para `/login`. Rotas que exigem perfil administrativo (como `/usuarios`) validam o papel armazenado e redirecionam usuários comuns de volta para o Dashboard.
 - **Proteção no Backend**:
   - Middleware `requireAuth`: valida o token JWT presente no cabeçalho. Em caso de ausência, assinatura inválida ou prazo expirado, responde com status HTTP 401 (`UNAUTHORIZED`).
-  - Middleware `requireRole("admin", "ADMIN")`: valida se o papel extraído do token corresponde ao perfil administrativo. Caso contrário, interrompe a requisição com status HTTP 403 (`FORBIDDEN`).
+  - Middleware `requireRole("admin")`: valida se o papel extraído do token corresponde ao perfil administrativo (`"admin"`). Caso contrário, interrompe a requisição com status HTTP 403 (`FORBIDDEN`).
 
 ## Build de Produção do Frontend
 

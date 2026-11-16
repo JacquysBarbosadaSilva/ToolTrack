@@ -9,30 +9,30 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { docClient } from "../config/aws";
 import { TABLES } from "../db/tables";
+import type {
+  Product,
+  ProductRecord,
+  ProductStatus,
+  ProductStatusFilter,
+} from "../types/entities";
 
-export interface ProductRecord {
-  sku: string;
-  nome: string;
-  categoria: string;
-  turno: string;
-  setor: string;
-  quantidade: number;
-  estoqueMinimo: number;
-  unidade?: string;
-  status: "Normal" | "Baixo" | "Crítico";
-  dataCadastro: string;
-  createdAt: string;
-  updatedAt: string;
-}
+export type { Product, ProductRecord, ProductStatus, ProductStatusFilter };
 
 export interface ListProductsQuery {
   setor?: string;
   turno?: string;
   categoria?: string;
-  status?: "Normal" | "Baixo" | "Crítico" | string;
+  status?: ProductStatusFilter;
   search?: string;
   limit?: number;
   cursor?: string;
+}
+
+function normalizeProductRecord(raw: Record<string, any>): ProductRecord {
+  return {
+    ...(raw as ProductRecord),
+    unidade: raw.unidade || "un",
+  };
 }
 
 function encodeCursor(key?: Record<string, any>): string | null {
@@ -57,31 +57,40 @@ export async function findBySku(sku: string): Promise<ProductRecord | null> {
     })
   );
 
-  return (result.Item as ProductRecord) || null;
+  if (!result.Item) return null;
+  return normalizeProductRecord(result.Item);
 }
 
 export async function create(product: ProductRecord): Promise<ProductRecord> {
+  const item: ProductRecord = {
+    ...product,
+    unidade: product.unidade || "un",
+  };
   await docClient.send(
     new PutCommand({
       TableName: TABLES.products,
-      Item: product,
+      Item: item,
       ConditionExpression: "attribute_not_exists(sku)",
     })
   );
 
-  return product;
+  return item;
 }
 
 export async function update(product: ProductRecord): Promise<ProductRecord> {
+  const item: ProductRecord = {
+    ...product,
+    unidade: product.unidade || "un",
+  };
   await docClient.send(
     new PutCommand({
       TableName: TABLES.products,
-      Item: product,
+      Item: item,
       ConditionExpression: "attribute_exists(sku)",
     })
   );
 
-  return product;
+  return item;
 }
 
 export async function deleteBySku(sku: string): Promise<void> {
@@ -106,7 +115,7 @@ export async function list(
 
   let useGsi: { name: string; keyField: string; keyValue: string } | null = null;
 
-  if (params.status) {
+  if (params.status && params.status !== "ABAIXO_MINIMO") {
     useGsi = { name: "status-index", keyField: "status", keyValue: params.status };
   } else if (params.categoria) {
     useGsi = { name: "categoria-index", keyField: "categoria", keyValue: params.categoria };
@@ -120,7 +129,12 @@ export async function list(
     expressionValues[":setor"] = params.setor;
   }
 
-  if (params.status && useGsi?.keyField !== "status") {
+  if (params.status === "ABAIXO_MINIMO") {
+    filterExpressions.push("(#status = :statusBaixo OR #status = :statusCritico)");
+    expressionNames["#status"] = "status";
+    expressionValues[":statusBaixo"] = "Baixo";
+    expressionValues[":statusCritico"] = "Crítico";
+  } else if (params.status && useGsi?.keyField !== "status") {
     filterExpressions.push("#status = :status");
     expressionNames["#status"] = "status";
     expressionValues[":status"] = params.status;
@@ -170,7 +184,7 @@ export async function list(
     }
 
     const result = await docClient.send(new QueryCommand(queryInput));
-    items = (result.Items as ProductRecord[]) || [];
+    items = (result.Items || []).map(normalizeProductRecord);
     lastKey = result.LastEvaluatedKey;
   } else {
     const scanInput: ScanCommandInput = {
@@ -186,7 +200,7 @@ export async function list(
     }
 
     const result = await docClient.send(new ScanCommand(scanInput));
-    items = (result.Items as ProductRecord[]) || [];
+    items = (result.Items || []).map(normalizeProductRecord);
     lastKey = result.LastEvaluatedKey;
   }
 
@@ -200,6 +214,7 @@ export async function scanAll(filters?: {
   setor?: string;
   turno?: string;
   categoria?: string;
+  status?: ProductStatusFilter;
 }): Promise<ProductRecord[]> {
   const items: ProductRecord[] = [];
   let exclusiveStartKey: Record<string, any> | undefined = undefined;
@@ -226,6 +241,17 @@ export async function scanAll(filters?: {
     expressionValues[":categoria"] = filters.categoria;
   }
 
+  if (filters?.status === "ABAIXO_MINIMO") {
+    filterExpressions.push("(#status = :statusBaixo OR #status = :statusCritico)");
+    expressionNames["#status"] = "status";
+    expressionValues[":statusBaixo"] = "Baixo";
+    expressionValues[":statusCritico"] = "Crítico";
+  } else if (filters?.status) {
+    filterExpressions.push("#status = :status");
+    expressionNames["#status"] = "status";
+    expressionValues[":status"] = filters.status;
+  }
+
   const filterExpression = filterExpressions.length > 0 ? filterExpressions.join(" AND ") : undefined;
 
   do {
@@ -242,7 +268,7 @@ export async function scanAll(filters?: {
 
     const result = await docClient.send(new ScanCommand(scanInput));
     if (result.Items) {
-      items.push(...(result.Items as ProductRecord[]));
+      items.push(...result.Items.map(normalizeProductRecord));
     }
     exclusiveStartKey = result.LastEvaluatedKey;
   } while (exclusiveStartKey);

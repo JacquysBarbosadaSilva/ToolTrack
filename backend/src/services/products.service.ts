@@ -1,11 +1,18 @@
 import { AppError } from "../middleware/errorHandler";
 import * as productsRepository from "../repositories/products.repository";
-import type { ProductRecord, ListProductsQuery } from "../repositories/products.repository";
+import type { ListProductsQuery } from "../repositories/products.repository";
+import type {
+  Product,
+  ProductRecord,
+  ProductStatus,
+  ProductUnit,
+  IsoDateString,
+} from "../types/entities";
 
 export function calculateProductStatus(
   quantidade: number,
   estoqueMinimo: number
-): "Normal" | "Baixo" | "Crítico" {
+): ProductStatus {
   if (quantidade <= estoqueMinimo * 0.25) return "Crítico";
   if (quantidade < estoqueMinimo) return "Baixo";
   return "Normal";
@@ -19,8 +26,8 @@ export interface CreateProductInput {
   setor: string;
   quantidade: number;
   estoqueMinimo: number;
-  unidade?: string;
-  dataCadastro?: string;
+  unidade?: ProductUnit;
+  dataCadastro?: IsoDateString;
 }
 
 export interface UpdateProductInput {
@@ -30,17 +37,19 @@ export interface UpdateProductInput {
   setor?: string;
   quantidade?: number;
   estoqueMinimo?: number;
-  unidade?: string;
-  dataCadastro?: string;
+  unidade?: ProductUnit;
+  dataCadastro?: IsoDateString;
 }
 
 export async function createProduct(input: CreateProductInput): Promise<ProductRecord> {
   const sku = input.sku.trim().toUpperCase();
   const now = new Date().toISOString();
-  const dataCadastro = input.dataCadastro || now.slice(0, 10);
+  const dataCadastro: IsoDateString = input.dataCadastro
+    ? input.dataCadastro.slice(0, 10)
+    : now.slice(0, 10);
   const status = calculateProductStatus(input.quantidade, input.estoqueMinimo);
 
-  const product: ProductRecord = {
+  const product: Product = {
     sku,
     nome: input.nome.trim(),
     categoria: input.categoria.trim(),
@@ -48,7 +57,7 @@ export async function createProduct(input: CreateProductInput): Promise<ProductR
     setor: input.setor.trim(),
     quantidade: input.quantidade,
     estoqueMinimo: input.estoqueMinimo,
-    unidade: input.unidade || "un",
+    unidade: input.unidade?.trim() || "un",
     status,
     dataCadastro,
     createdAt: now,
@@ -92,14 +101,15 @@ export async function updateProduct(
   const status = calculateProductStatus(quantidade, estoqueMinimo);
   const now = new Date().toISOString();
 
-  const updated: ProductRecord = {
+  const updated: Product = {
     ...existing,
     nome: input.nome !== undefined ? input.nome.trim() : existing.nome,
     categoria: input.categoria !== undefined ? input.categoria.trim() : existing.categoria,
     turno: input.turno !== undefined ? input.turno.trim() : existing.turno,
     setor: input.setor !== undefined ? input.setor.trim() : existing.setor,
-    unidade: input.unidade !== undefined ? input.unidade : existing.unidade,
-    dataCadastro: input.dataCadastro !== undefined ? input.dataCadastro : existing.dataCadastro,
+    unidade: (input.unidade !== undefined ? input.unidade.trim() : existing.unidade) || "un",
+    dataCadastro:
+      input.dataCadastro !== undefined ? input.dataCadastro.slice(0, 10) : existing.dataCadastro,
     quantidade,
     estoqueMinimo,
     status,

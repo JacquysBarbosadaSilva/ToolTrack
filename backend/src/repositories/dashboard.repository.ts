@@ -6,23 +6,17 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { docClient } from "../config/aws";
 import { TABLES } from "../db/tables";
+import type {
+  Machine,
+  MachineRecord,
+  ProductionEntry,
+  ProductionRecord,
+  Snapshot,
+  SnapshotMetric,
+  IsoDateString,
+} from "../types/entities";
 
-export interface MachineRecord {
-  id: string;
-  nome: string;
-  setor: string;
-  status: "ativa" | "inativa" | "manutencao";
-}
-
-export interface ProductionRecord {
-  id: string;
-  turno: "Manhã" | "Tarde" | "Noite" | string;
-  data: string;
-  dataId: string;
-  setor: string;
-  categoria: string;
-  quantidade: number;
-}
+export type { Machine, MachineRecord, ProductionEntry, ProductionRecord, Snapshot, SnapshotMetric };
 
 export async function getMachinesStats(setor?: string): Promise<{ active: number; total: number }> {
   let active = 0;
@@ -46,7 +40,7 @@ export async function getMachinesStats(setor?: string): Promise<{ active: number
 
     for (const machine of items) {
       total += 1;
-      if (machine.status === "ativa") {
+      if (machine.status === "ativa" || machine.status === "Operacional") {
         active += 1;
       }
     }
@@ -57,7 +51,7 @@ export async function getMachinesStats(setor?: string): Promise<{ active: number
   return { active, total };
 }
 
-export async function getPendingMaintenanceCount(data: string): Promise<number> {
+export async function getPendingMaintenanceCount(data: IsoDateString): Promise<number> {
   const result = await docClient.send(
     new QueryCommand({
       TableName: TABLES.maintenance,
@@ -78,7 +72,7 @@ export async function getPendingMaintenanceCount(data: string): Promise<number> 
 }
 
 export async function getProductionByDate(
-  data: string,
+  data: IsoDateString,
   filters?: { setor?: string; categoria?: string; turno?: string }
 ): Promise<ProductionRecord[]> {
   const filterExpressions: string[] = [];
@@ -118,8 +112,8 @@ export async function getProductionByDate(
 }
 
 export async function getLatestSnapshot(
-  metric: string,
-  beforeDate: string
+  metric: SnapshotMetric,
+  beforeDate: IsoDateString
 ): Promise<number | null> {
   try {
     const result = await docClient.send(
@@ -136,7 +130,7 @@ export async function getLatestSnapshot(
       })
     );
 
-    const item = result.Items?.[0];
+    const item = result.Items?.[0] as Snapshot | undefined;
     if (!item || typeof item.valor !== "number") return null;
     return item.valor;
   } catch (_err) {
@@ -145,18 +139,19 @@ export async function getLatestSnapshot(
 }
 
 export async function saveSnapshot(
-  metric: string,
-  data: string,
+  metric: SnapshotMetric,
+  data: IsoDateString,
   valor: number
 ): Promise<void> {
+  const snapshot: Snapshot = {
+    metric,
+    data,
+    valor,
+  };
   await docClient.send(
     new PutCommand({
       TableName: TABLES.snapshots,
-      Item: {
-        metric,
-        data,
-        valor,
-      },
+      Item: snapshot,
     })
   );
 }

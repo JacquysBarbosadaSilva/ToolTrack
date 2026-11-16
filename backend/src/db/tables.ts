@@ -12,6 +12,7 @@ export const TABLES = {
   maintenance: `${prefix}-maintenance`,
   lookups: `${prefix}-lookups`,
   snapshots: `${prefix}-snapshots`,
+  movements: `${prefix}-movements`,
 } as const;
 
 type Key = { name: string; type?: "S" | "N" };
@@ -86,4 +87,9 @@ export const TABLE_DEFINITIONS: CreateTableCommandInput[] = [
   def(TABLES.lookups, { name: "tipo" }, { name: "valor" }),
 
   def(TABLES.snapshots, { name: "metric" }, { name: "data" }),
+
+  def(TABLES.movements, { name: "sku" }, { name: "dataHoraId" }, [
+    { name: "data-index", pk: { name: "data" }, sk: { name: "dataHoraId" } },
+    { name: "tipo-index", pk: { name: "tipo" }, sk: { name: "dataHoraId" } },
+  ]),
 ];

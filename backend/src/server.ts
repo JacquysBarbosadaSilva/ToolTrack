@@ -12,6 +12,7 @@ import usersRoutes from "./routes/users";
 import profileRoutes from "./routes/profile";
 import exportRoutes from "./routes/export";
 import machinesRoutes from "./routes/machines";
+import movementsRoutes from "./routes/movements";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
@@ -58,6 +59,9 @@ app.use("/export", exportRoutes);
 
 app.use("/api/machines", machinesRoutes);
 app.use("/machines", machinesRoutes);
+
+app.use("/api/movements", movementsRoutes);
+app.use("/movements", movementsRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({

@@ -6,11 +6,13 @@ import * as productsService from "../services/products.service";
 
 const router = Router();
 
+const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
 const listQuerySchema = z.object({
   setor: z.string().optional(),
   turno: z.string().optional(),
   categoria: z.string().optional(),
-  status: z.enum(["Normal", "Baixo", "Crítico"]).optional(),
+  status: z.enum(["Normal", "Baixo", "Crítico", "ABAIXO_MINIMO"]).optional(),
   search: z.string().optional(),
   limit: z.coerce.number().min(1).max(100).optional(),
   cursor: z.string().optional(),
@@ -24,8 +26,11 @@ const createProductSchema = z.object({
   setor: z.string().min(1, "Setor é obrigatório"),
   quantidade: z.number().min(0, "Quantidade deve ser maior ou igual a zero"),
   estoqueMinimo: z.number().min(0, "Estoque mínimo deve ser maior ou igual a zero"),
-  unidade: z.string().optional(),
-  dataCadastro: z.string().optional(),
+  unidade: z.string().default("un"),
+  dataCadastro: z
+    .string()
+    .regex(isoDateRegex, "Data de cadastro deve estar no formato YYYY-MM-DD")
+    .optional(),
 });
 
 const updateProductSchema = z.object({
@@ -36,7 +41,10 @@ const updateProductSchema = z.object({
   quantidade: z.number().min(0).optional(),
   estoqueMinimo: z.number().min(0).optional(),
   unidade: z.string().optional(),
-  dataCadastro: z.string().optional(),
+  dataCadastro: z
+    .string()
+    .regex(isoDateRegex, "Data de cadastro deve estar no formato YYYY-MM-DD")
+    .optional(),
 });
 
 router.get("/", requireAuth, validateQuery(listQuerySchema), async (req, res, next) => {

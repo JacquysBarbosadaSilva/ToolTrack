@@ -2,20 +2,25 @@ import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { requireAuth, requireRole } from "../middleware/auth";
+import { requireAuth, requireRole, normalizeRole } from "../middleware/auth";
 import { validateBody } from "../middleware/validate";
 import { AppError } from "../middleware/errorHandler";
 import * as usersRepository from "../repositories/users.repository";
-import type { UserRecord } from "../repositories/users.repository";
+import type { UserRecord, UserRole } from "../types/entities";
 
 const router = Router();
+
+const roleSchema = z
+  .string()
+  .transform((val): UserRole => normalizeRole(val))
+  .pipe(z.enum(["admin", "user"]));
 
 const createUserSchema = z.object({
   nome: z.string().min(1, "Nome é obrigatório").optional(),
   name: z.string().min(1, "Nome é obrigatório").optional(),
   email: z.string().email("E-mail com formato inválido"),
   password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
-  role: z.string().default("USER"),
+  role: roleSchema.default("user"),
   ativo: z.boolean().optional().default(true),
   cargo: z.string().optional(),
   localizacao: z.string().optional(),
@@ -29,7 +34,7 @@ const updateUserSchema = z.object({
   name: z.string().min(1).optional(),
   email: z.string().email("E-mail com formato inválido").optional(),
   password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres").optional(),
-  role: z.string().optional(),
+  role: roleSchema.optional(),
   ativo: z.boolean().optional(),
   cargo: z.string().optional(),
   localizacao: z.string().optional(),
@@ -38,7 +43,7 @@ const updateUserSchema = z.object({
   idFuncionario: z.string().optional(),
 });
 
-router.get("/", requireAuth, requireRole("admin", "ADMIN"), async (_req, res, next) => {
+router.get("/", requireAuth, requireRole("admin"), async (_req, res, next) => {
   try {
     const users = await usersRepository.listAll();
     return res.json({ users, items: users });
@@ -50,7 +55,7 @@ router.get("/", requireAuth, requireRole("admin", "ADMIN"), async (_req, res, ne
 router.post(
   "/",
   requireAuth,
-  requireRole("admin", "ADMIN"),
+  requireRole("admin"),
   validateBody(createUserSchema),
   async (req, res, next) => {
     try {
@@ -69,13 +74,14 @@ router.post(
       const passwordHash = await bcrypt.hash(req.body.password, 10);
       const now = new Date().toISOString();
       const id = randomUUID();
+      const role: UserRole = normalizeRole(req.body.role);
 
       const newUser: UserRecord = {
         id,
         nome: nome.trim(),
         email,
         passwordHash,
-        role: req.body.role || "USER",
+        role,
         ativo: req.body.ativo !== false,
         cargo: req.body.cargo,
         localizacao: req.body.localizacao,
@@ -98,7 +104,7 @@ router.post(
 router.put(
   "/:id",
   requireAuth,
-  requireRole("admin", "ADMIN"),
+  requireRole("admin"),
   validateBody(updateUserSchema),
   async (req, res, next) => {
     try {
@@ -133,7 +139,7 @@ router.put(
         nome: req.body.nome || req.body.name || existing.nome,
         email: req.body.email ? req.body.email.toLowerCase().trim() : existing.email,
         passwordHash,
-        role: req.body.role !== undefined ? req.body.role : existing.role,
+        role: req.body.role !== undefined ? normalizeRole(req.body.role) : existing.role,
         ativo: req.body.ativo !== undefined ? req.body.ativo : existing.ativo,
         cargo: req.body.cargo !== undefined ? req.body.cargo : existing.cargo,
         localizacao: req.body.localizacao !== undefined ? req.body.localizacao : existing.localizacao,
@@ -154,7 +160,7 @@ router.put(
   }
 );
 
-router.delete("/:id", requireAuth, requireRole("admin", "ADMIN"), async (req, res, next) => {
+router.delete("/:id", requireAuth, requireRole("admin"), async (req, res, next) => {
   try {
     const { id } = req.params;
 

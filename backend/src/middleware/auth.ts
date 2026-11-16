@@ -1,10 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import type { UserRole } from "../types/entities";
 
 export interface AuthUser {
   id: string;
   email: string;
-  role: string;
+  role: UserRole;
   nome?: string;
 }
 
@@ -17,6 +18,11 @@ declare global {
 }
 
 const JWT_SECRET = process.env.JWT_SECRET || "tooltrack-secret-key-change-me";
+
+export function normalizeRole(role?: string | null): UserRole {
+  const lower = String(role || "user").toLowerCase().trim();
+  return lower === "admin" ? "admin" : "user";
+}
 
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
@@ -34,7 +40,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
     req.user = {
       id: (decoded.sub || decoded.id) as string,
       email: decoded.email as string,
-      role: decoded.role as string,
+      role: normalizeRole(decoded.role as string),
       nome: decoded.nome as string,
     };
     return next();
@@ -46,7 +52,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-export function requireRole(...roles: string[]) {
+export function requireRole(...roles: UserRole[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {
       return res.status(401).json({

@@ -1,11 +1,11 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, normalizeRole } from "../middleware/auth";
 import { validateBody } from "../middleware/validate";
 import { AppError } from "../middleware/errorHandler";
 import * as usersRepository from "../repositories/users.repository";
-import type { UserRecord } from "../repositories/users.repository";
+import type { UserRecord } from "../types/entities";
 
 const router = Router();
 
@@ -23,6 +23,7 @@ const updateProfileSchema = z.object({
 
 function formatProfile(user: UserRecord) {
   const safe = usersRepository.toSafeUser(user);
+  const role = normalizeRole(user.role);
   return {
     ...safe,
     id: user.id,
@@ -30,15 +31,13 @@ function formatProfile(user: UserRecord) {
     nome: user.nome,
     name: user.nome,
     email: user.email,
-    role: user.role,
-    cargo: user.cargo || (user.role === "admin" ? "Admin" : user.role),
+    role,
+    cargo: user.cargo || (role === "admin" ? "Admin" : "Operador"),
     localizacao: user.localizacao || "Setor Norte - Planta 4",
     telefone: user.telefone || "+55 11 99999-9999",
     departamento: user.departamento || "Operações de Chão de Fábrica",
     idFuncionario: user.idFuncionario || "EMP-8842-A",
-    atualizadoEm: user.updatedAt
-      ? new Date(user.updatedAt).toLocaleDateString("pt-BR")
-      : new Date().toLocaleDateString("pt-BR"),
+    atualizadoEm: user.updatedAt,
     updatedAt: user.updatedAt,
     user: safe,
   };

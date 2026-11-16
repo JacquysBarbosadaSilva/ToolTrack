@@ -4,10 +4,20 @@ import {
   PutCommand,
   UpdateCommand,
   QueryCommand,
-  type ScanCommandInput,
 } from "@aws-sdk/lib-dynamodb";
 import { assertAwsConnection, docClient } from "../config/aws";
 import { TABLES } from "../db/tables";
+import { calculateProductStatus } from "../services/products.service";
+import { registerMovement } from "../services/movements.service";
+import type {
+  Product,
+  ProductionEntry,
+  Machine,
+  Maintenance,
+  ShiftType,
+  IsoDateString,
+  IsoDateTimeString,
+} from "../types/entities";
 
 // Parse de argumentos de linha de comando
 const args = process.argv.slice(2);
@@ -39,20 +49,20 @@ const MAX_ITERATIONS =
 
 const SETORES = ["Usinagem", "Acabamento", "Montagem"];
 const CATEGORIAS = ["Torneamento", "Fresamento", "Furação", "Rosqueamento", "Canal e Corte"];
-const TURNOS = ["Manhã", "Tarde", "Noite"];
+const TURNOS: ShiftType[] = ["Manhã", "Tarde", "Noite"];
+const FORNECEDORES_SIMULACAO = [
+  "Sandvik Coromant Brasil",
+  "Kennametal Distribuidora",
+  "Iscar Ferramentas",
+  "Seco Tools Industrial",
+];
 
 function getTimestamp(): string {
   return new Date().toLocaleTimeString("pt-BR", { hour12: false });
 }
 
-function getTodayIso(): string {
+function getTodayIso(): IsoDateString {
   return new Date().toISOString().slice(0, 10);
-}
-
-function calcStatus(qtd: number, min: number): "Normal" | "Baixo" | "Crítico" {
-  if (qtd <= min * 0.25) return "Crítico";
-  if (qtd < min) return "Baixo";
-  return "Normal";
 }
 
 function getRandomItem<T>(arr: T[]): T {
@@ -64,7 +74,7 @@ function getRandomInt(min: number, max: number): number {
 }
 
 // 1. Simular Apontamento de Produção (tooltrack-production)
-async function simulateProduction(machinesList: any[]): Promise<string> {
+async function simulateProduction(machinesList: Machine[]): Promise<string> {
   const today = getTodayIso();
   const turno = getRandomItem(TURNOS);
   const setor = getRandomItem(SETORES);
@@ -74,31 +84,32 @@ async function simulateProduction(machinesList: any[]): Promise<string> {
   const maquinaId = machine?.id || `MAQ-${String(getRandomInt(1, 10)).padStart(3, "0")}`;
 
   const id = randomUUID();
-  const now = new Date().toISOString();
+  const now: IsoDateTimeString = new Date().toISOString();
+
+  const entry: ProductionEntry = {
+    id,
+    turno,
+    data: today,
+    dataId: `${today}#${id}`,
+    setor,
+    categoria,
+    quantidade: qtdProduzida,
+    maquinaId,
+    createdAt: now,
+  };
 
   await docClient.send(
     new PutCommand({
       TableName: TABLES.production,
-      Item: {
-        id,
-        turno,
-        data: today,
-        dataId: `${today}#${id}`,
-        setor,
-        categoria,
-        quantidade: qtdProduzida,
-        maquinaId,
-        createdAt: now,
-      },
+      Item: entry,
     })
   );
 
   return `📦 [PRODUÇÃO] +${qtdProduzida} un produzidas | Turno: ${turno} | Setor: ${setor} | Máq: ${maquinaId}`;
 }
 
-// 2. Simular Desgaste ou Reposição de Pastilhas (tooltrack-products)
+// 2. Simular Desgaste ou Reposição de Pastilhas (tooltrack-products + tooltrack-movements)
 async function simulateProductStock(): Promise<string> {
-  // Buscar um produto existente
   const scan = await docClient.send(
     new ScanCommand({
       TableName: TABLES.products,
@@ -106,7 +117,7 @@ async function simulateProductStock(): Promise<string> {
     })
   );
 
-  const items = scan.Items || [];
+  const items = (scan.Items || []) as Product[];
   if (items.length === 0) {
     return `⚠️ [ESTOQUE] Nenhum produto encontrado na tabela ${TABLES.products}. Execute o seed demo.`;
   }
@@ -114,33 +125,40 @@ async function simulateProductStock(): Promise<string> {
   const prod = getRandomItem(items);
   const currentQtd = Number(prod.quantidade || 0);
   const min = Number(prod.estoqueMinimo || 100);
-  const now = new Date().toISOString();
+  const now: IsoDateTimeString = new Date().toISOString();
 
-  // Se estiver crítico ou com 30% de chance, simula chegada de lote de reposição
-  const shouldReplenish = currentQtd <= min * 0.3 || Math.random() < 0.25;
+  // Se estiver sem saldo, crítico ou com 25% de chance, simula chegada de lote de reposição
+  const shouldReplenish = currentQtd <= 0 || currentQtd <= min * 0.3 || Math.random() < 0.25;
 
   let newQtd: number;
+  let deltaQtd: number;
+  let tipoMov: "ENTRADA" | "SAIDA";
+  let motivoMov: string;
+  let fornecedorMov: string | undefined;
   let actionDesc: string;
 
   if (shouldReplenish) {
-    const replenishment = getRandomInt(150, 400);
-    newQtd = currentQtd + replenishment;
-    actionDesc = `📥 [REPOSIÇÃO] SKU ${prod.sku} | Recebido lote: +${replenishment} un (${currentQtd} ➔ ${newQtd})`;
+    deltaQtd = getRandomInt(150, 400);
+    newQtd = currentQtd + deltaQtd;
+    tipoMov = "ENTRADA";
+    fornecedorMov = getRandomItem(FORNECEDORES_SIMULACAO);
+    motivoMov = `Reposição automática de lote (${fornecedorMov})`;
+    actionDesc = `📥 [REPOSIÇÃO] SKU ${prod.sku} | Recebido lote: +${deltaQtd} un (${currentQtd} ➔ ${newQtd})`;
   } else {
-    // Simula consumo por usinagem (-8 a -35 unidades)
-    const consumption = Math.min(currentQtd, getRandomInt(8, 35));
-    newQtd = Math.max(0, currentQtd - consumption);
-    actionDesc = `⚙️ [DESGASTE/USO] SKU ${prod.sku} | Consumido: -${consumption} un (${currentQtd} ➔ ${newQtd})`;
+    deltaQtd = Math.max(1, Math.min(currentQtd, getRandomInt(8, 35)));
+    newQtd = Math.max(0, currentQtd - deltaQtd);
+    tipoMov = "SAIDA";
+    motivoMov = `Consumo em operação de usinagem (${prod.setor || "Planta"})`;
+    actionDesc = `⚙️ [DESGASTE/USO] SKU ${prod.sku} | Consumido: -${deltaQtd} un (${currentQtd} ➔ ${newQtd})`;
   }
 
-  const newStatus = calcStatus(newQtd, min);
+  const newStatus = calculateProductStatus(newQtd, min);
 
   await docClient.send(
     new UpdateCommand({
       TableName: TABLES.products,
       Key: { sku: prod.sku },
-      UpdateExpression:
-        "SET #qtd = :q, #status = :s, #updatedAt = :now",
+      UpdateExpression: "SET #qtd = :q, #status = :s, #updatedAt = :now",
       ExpressionAttributeNames: {
         "#qtd": "quantidade",
         "#status": "status",
@@ -154,11 +172,27 @@ async function simulateProductStock(): Promise<string> {
     })
   );
 
-  return `${actionDesc} | Novo Status: ${newStatus}`;
+  // Grava movimentação no histórico via registerMovement com usuário "Sistema (simulação)"
+  await registerMovement({
+    sku: prod.sku,
+    produtoNome: prod.nome || prod.sku,
+    tipo: tipoMov,
+    quantidade: deltaQtd,
+    saldoAnterior: currentQtd,
+    saldoPosterior: newQtd,
+    usuarioId: "sistema-simulacao",
+    usuarioNome: "Sistema (simulação)",
+    fornecedor: fornecedorMov,
+    motivo: motivoMov,
+    descricao: motivoMov,
+    criadoEm: now,
+  });
+
+  return `${actionDesc} | Novo Status: ${newStatus} | Movimentação (${tipoMov}) registrada`;
 }
 
 // 3. Simular Telemetria de Máquina / Esteira (tooltrack-machines)
-async function simulateMachineTelemetry(machinesList: any[]): Promise<string> {
+async function simulateMachineTelemetry(machinesList: Machine[]): Promise<string> {
   if (machinesList.length === 0) {
     return `⚠️ [MÁQUINAS] Nenhuma máquina disponível para atualizar.`;
   }
@@ -166,12 +200,16 @@ async function simulateMachineTelemetry(machinesList: any[]): Promise<string> {
   const machine = getRandomItem(machinesList);
   const producaoHora = getRandomInt(1100, 1380);
   const oee = getRandomInt(88, 98);
-  const now = new Date().toISOString();
+  const now: IsoDateTimeString = new Date().toISOString();
 
-  // 15% de chance de alterar status operacional
   let newStatus = machine.status;
   if (Math.random() < 0.15) {
-    newStatus = machine.status === "ativa" ? (Math.random() < 0.5 ? "parada" : "manutencao") : "ativa";
+    newStatus =
+      machine.status === "ativa"
+        ? Math.random() < 0.5
+          ? "parada"
+          : "manutencao"
+        : "ativa";
     machine.status = newStatus;
   }
 
@@ -200,11 +238,10 @@ async function simulateMachineTelemetry(machinesList: any[]): Promise<string> {
 }
 
 // 4. Simular Tarefas de Manutenção (tooltrack-maintenance)
-async function simulateMaintenance(machinesList: any[]): Promise<string> {
+async function simulateMaintenance(machinesList: Machine[]): Promise<string> {
   const today = getTodayIso();
-  const now = new Date().toISOString();
+  const now: IsoDateTimeString = new Date().toISOString();
 
-  // Buscar tarefas pendentes para hoje
   const query = await docClient.send(
     new QueryCommand({
       TableName: TABLES.maintenance,
@@ -222,10 +259,9 @@ async function simulateMaintenance(machinesList: any[]): Promise<string> {
     })
   );
 
-  const pendingTasks = query.Items || [];
+  const pendingTasks = (query.Items || []) as Maintenance[];
 
   if (pendingTasks.length > 0 && Math.random() < 0.5) {
-    // Concluir uma tarefa pendente
     const task = getRandomItem(pendingTasks);
     await docClient.send(
       new UpdateCommand({
@@ -244,30 +280,31 @@ async function simulateMaintenance(machinesList: any[]): Promise<string> {
     );
     return `✅ [MANUTENÇÃO] Tarefa '${task.titulo || task.id}' concluída com sucesso!`;
   } else {
-    // Criar nova ordem de manutenção preventiva
     const id = randomUUID();
     const machine = machinesList.length ? getRandomItem(machinesList) : null;
     const maquinaId = machine?.id || "MAQ-001";
     const numero = getRandomInt(10, 99);
 
+    const newTask: Maintenance = {
+      id,
+      titulo: `Inspeção e lubrificação preventiva #${numero}`,
+      maquinaId,
+      status: "pendente",
+      dataPrevista: today,
+      createdAt: now,
+    };
+
     await docClient.send(
       new PutCommand({
         TableName: TABLES.maintenance,
-        Item: {
-          id,
-          titulo: `Inspeção e lubrificação preventiva #${numero}`,
-          maquinaId,
-          status: "pendente",
-          dataPrevista: today,
-          createdAt: now,
-        },
+        Item: newTask,
       })
     );
     return `📋 [MANUTENÇÃO] Nova tarefa preventiva agendada para hoje na máquina ${maquinaId}`;
   }
 }
 
-async function loadMachinesCache(): Promise<any[]> {
+async function loadMachinesCache(): Promise<Machine[]> {
   try {
     const res = await docClient.send(
       new ScanCommand({
@@ -275,7 +312,7 @@ async function loadMachinesCache(): Promise<any[]> {
         Limit: 50,
       })
     );
-    return res.Items || [];
+    return (res.Items as Machine[]) || [];
   } catch {
     return [];
   }
@@ -307,7 +344,7 @@ async function main() {
 
   console.log(`⏱️ Intervalo entre eventos: ${INTERVAL_MS} ms`);
   console.log(`💡 Abra o frontend no navegador (ex: http://localhost:5173/)`);
-  console.log(`   As telas Dashboard e Produção atualizarão dinamicamente.`);
+  console.log(`   As telas Dashboard, Movimentações e Produção atualizarão dinamicamente.`);
   console.log(`🛑 Para encerrar o simulador, pressione Ctrl+C a qualquer momento.\n`);
 
   let machinesCache = await loadMachinesCache();
@@ -328,26 +365,20 @@ async function main() {
     iteration++;
 
     try {
-      // Recarrega lista de máquinas periodicamente a cada 20 ciclos
       if (iteration % 20 === 1) {
         machinesCache = await loadMachinesCache();
       }
 
-      // Alterna ou combina eventos de forma balanceada
       const dice = Math.random();
       let logMsg = "";
 
       if (dice < 0.35) {
-        // Evento de produção
         logMsg = await simulateProduction(machinesCache);
       } else if (dice < 0.70) {
-        // Evento de estoque (desgaste ou reposição)
         logMsg = await simulateProductStock();
       } else if (dice < 0.90) {
-        // Evento de máquina
         logMsg = await simulateMachineTelemetry(machinesCache);
       } else {
-        // Evento de manutenção
         logMsg = await simulateMaintenance(machinesCache);
       }
 

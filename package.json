@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "backend": "npm --prefix backend run dev",
+    "create-tables": "npm --prefix backend run create-tables",
+    "seed": "npm --prefix backend run seed --",
     "simulate": "npm --prefix backend run simulate --"
   },
   "dependencies": {

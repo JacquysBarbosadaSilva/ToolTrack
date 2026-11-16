@@ -1,11 +1,14 @@
 import * as productsRepository from "../repositories/products.repository";
 import * as dashboardRepository from "../repositories/dashboard.repository";
+import { calculateProductStatus } from "./products.service";
+import type { Product, ProductStatusFilter, IsoDateString } from "../types/entities";
 
 export interface DashboardFilters {
   setor?: string;
   turno?: string;
   categoria?: string;
-  data?: string;
+  status?: ProductStatusFilter;
+  data?: IsoDateString;
 }
 
 const CATEGORY_COLORS = ["#1E2A4A", "#2F4A85", "#4A6DB5", "#8A9BCB", "#B8C4E3"];
@@ -16,20 +19,56 @@ const SHIFT_COLORS: Record<string, string> = {
   Noite: "#4A6DB5",
 };
 
-export async function getDashboard(filters: DashboardFilters = {}) {
-  const today = new Date().toISOString().slice(0, 10);
-  const targetDate = filters.data || today;
+export function sortAlertsByCriticality(items: Product[]): Product[] {
+  return [...items].sort((a, b) => {
+    const aCrit = a.status === "Crítico" ? 0 : 1;
+    const bCrit = b.status === "Crítico" ? 0 : 1;
+    if (aCrit !== bCrit) return aCrit - bCrit;
 
-  const products = await productsRepository.scanAll({
-    setor: filters.setor,
-    turno: filters.turno,
-    categoria: filters.categoria,
+    const aRatio = a.estoqueMinimo > 0 ? a.quantidade / a.estoqueMinimo : a.quantidade;
+    const bRatio = b.estoqueMinimo > 0 ? b.quantidade / b.estoqueMinimo : b.quantidade;
+    if (aRatio !== bRatio) return aRatio - bRatio;
+
+    if (a.quantidade !== b.quantidade) return a.quantidade - b.quantidade;
+    return a.sku.localeCompare(b.sku, "pt-BR");
+  });
+}
+
+export async function getDashboard(filters: DashboardFilters = {}) {
+  const today: IsoDateString = new Date().toISOString().slice(0, 10);
+  const targetDate: IsoDateString = filters.data || today;
+
+  const allProducts = await productsRepository.scanAll();
+  const totalProdutosCadastrados = allProducts.length;
+
+  const normalizedProducts: Product[] = allProducts.map((p) => {
+    const computedStatus = calculateProductStatus(p.quantidade, p.estoqueMinimo);
+    return {
+      ...p,
+      unidade: p.unidade || "un",
+      status: computedStatus,
+    };
   });
 
+  const products = normalizedProducts.filter((p) => {
+    if (filters.setor && p.setor !== filters.setor) return false;
+    if (filters.turno && p.turno !== filters.turno) return false;
+    if (filters.categoria && p.categoria !== filters.categoria) return false;
+    if (filters.status === "ABAIXO_MINIMO") {
+      if (p.status !== "Baixo" && p.status !== "Crítico") return false;
+    } else if (filters.status) {
+      if (p.status !== filters.status) return false;
+    }
+    return true;
+  });
+
+  const alertas = sortAlertsByCriticality(
+    products.filter((p) => p.quantidade < p.estoqueMinimo || p.status === "Baixo" || p.status === "Crítico")
+  );
+
   const totalItems = products.reduce((sum, p) => sum + (p.quantidade || 0), 0);
-  const lowStock = products.filter(
-    (p) => p.status === "Baixo" || p.status === "Crítico"
-  ).length;
+  const lowStock = alertas.length;
+  const regularProductsCount = products.filter((p) => p.status === "Normal").length;
 
   const categoryMap = new Map<string, number>();
   for (const product of products) {
@@ -136,6 +175,14 @@ export async function getDashboard(filters: DashboardFilters = {}) {
       change: lowStockChange,
       isPositive: lowStockPositive,
     },
+    regularProducts: {
+      value: regularProductsCount,
+      formatted: String(regularProductsCount),
+    },
+    totalProducts: {
+      value: products.length,
+      formatted: String(products.length),
+    },
     activeMachines: {
       active: activeMachines,
       total: totalMachines,
@@ -210,5 +257,7 @@ export async function getDashboard(filters: DashboardFilters = {}) {
     categoria,
     turno,
     recentes,
+    alertas,
+    totalProdutosCadastrados,
   };
 }

@@ -3,6 +3,7 @@ import { ref, reactive } from 'vue'
 import type { UserProfile, UpdateProfilePayload } from '@/types/perfil'
 import { profileService } from '@/services/profile.service'
 import { useAuthStore } from '@/stores/authStore'
+import { formatDateTime } from '@/utils/date'
 
 export const usePerfilStore = defineStore('perfil', () => {
   const isLoading = ref<boolean>(false)
@@ -19,7 +20,8 @@ export const usePerfilStore = defineStore('perfil', () => {
     telefone: '',
     departamento: '',
     idFuncionario: '',
-    role: '',
+    role: 'user',
+    updatedAt: '',
     atualizadoEm: ''
   })
 
@@ -28,7 +30,10 @@ export const usePerfilStore = defineStore('perfil', () => {
     error.value = null
     try {
       const data = await profileService.getProfile()
-      Object.assign(profile, data)
+      Object.assign(profile, {
+        ...data,
+        atualizadoEm: formatDateTime(data.updatedAt || data.atualizadoEm)
+      })
     } catch (err: any) {
       error.value = err?.message || 'Erro ao carregar dados do perfil'
     } finally {
@@ -42,7 +47,10 @@ export const usePerfilStore = defineStore('perfil', () => {
 
     try {
       const updated = await profileService.updateProfile(payload)
-      Object.assign(profile, updated)
+      Object.assign(profile, {
+        ...updated,
+        atualizadoEm: formatDateTime(updated.updatedAt || updated.atualizadoEm)
+      })
 
       const authStore = useAuthStore()
       if (authStore.user) {

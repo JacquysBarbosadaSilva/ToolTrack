@@ -6,29 +6,20 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { docClient } from "../config/aws";
 import { TABLES } from "../db/tables";
+import type { ProductionEntry, IsoDateString, ShiftType } from "../types/entities";
 
-export interface ProductionEntry {
-  id: string;
-  turno: "Manhã" | "Tarde" | "Noite" | string;
-  data: string;
-  dataId: string;
-  setor: string;
-  categoria: string;
-  quantidade: number;
-  maquinaId?: string;
-  createdAt: string;
-}
+export type { ProductionEntry };
 
 export interface ProductionQueryParams {
-  turno?: string;
-  data?: string;
-  dataInicio?: string;
-  dataFim?: string;
+  turno?: ShiftType;
+  data?: IsoDateString;
+  dataInicio?: IsoDateString;
+  dataFim?: IsoDateString;
 }
 
 export async function queryByTurno(
-  turno: string,
-  options: { data?: string; dataInicio?: string; dataFim?: string }
+  turno: ShiftType,
+  options: { data?: IsoDateString; dataInicio?: IsoDateString; dataFim?: IsoDateString }
 ): Promise<ProductionEntry[]> {
   const expressionNames: Record<string, string> = { "#turno": "turno" };
   const expressionValues: Record<string, any> = { ":turno": turno };
@@ -57,7 +48,7 @@ export async function queryByTurno(
   return (result.Items as ProductionEntry[]) || [];
 }
 
-export async function queryByDate(data: string): Promise<ProductionEntry[]> {
+export async function queryByDate(data: IsoDateString): Promise<ProductionEntry[]> {
   const result = await docClient.send(
     new QueryCommand({
       TableName: TABLES.production,

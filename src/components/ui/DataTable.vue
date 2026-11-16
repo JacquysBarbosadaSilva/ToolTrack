@@ -62,7 +62,7 @@
           <tr v-else-if="!items || items.length === 0" class="h-28">
             <td :colspan="columns.length" class="text-center py-4 px-3">
               <slot name="empty">
-                <EmptyState title="Nenhum registro encontrado" />
+                <EmptyState :title="emptyMessage || 'Nenhum registro encontrado'" />
               </slot>
             </td>
           </tr>
@@ -70,8 +70,18 @@
           <template v-else>
             <tr
               v-for="(item, index) in items"
-              :key="item.id || item.PK || index"
+              :key="item.id || item.PK || item.sku || index"
+              :id="rowIdPrefix && item[rowIdField] ? `${rowIdPrefix}${item[rowIdField]}` : undefined"
+              :tabindex="rowClickable ? 0 : undefined"
               class="h-10 even:bg-[#151D28] odd:bg-[#18212E] hover:bg-[#1F2B3D] transition-colors"
+              :class="[
+                rowClickable ? 'cursor-pointer focus-visible:outline-1 focus-visible:outline-blue-500' : '',
+                highlightedKey && item[rowIdField] === highlightedKey
+                  ? '!bg-blue-950/60 ring-1 ring-inset ring-blue-500/70'
+                  : ''
+              ]"
+              @click="rowClickable ? $emit('row-click', item) : undefined"
+              @keydown.enter.prevent="rowClickable ? $emit('row-click', item) : undefined"
             >
               <td
                 v-for="col in columns"
@@ -129,6 +139,10 @@ withDefaults(
     subtitle?: string
     skeletonRows?: number
     emptyMessage?: string
+    rowClickable?: boolean
+    rowIdPrefix?: string
+    rowIdField?: string
+    highlightedKey?: string | null
   }>(),
   {
     loading: false,
@@ -136,11 +150,16 @@ withDefaults(
     title: '',
     subtitle: '',
     skeletonRows: 5,
-    emptyMessage: 'Nenhum item disponível no momento.'
+    emptyMessage: 'Nenhum registro encontrado',
+    rowClickable: false,
+    rowIdPrefix: '',
+    rowIdField: 'sku',
+    highlightedKey: null
   }
 )
 
 defineEmits<{
   (e: 'retry'): void
+  (e: 'row-click', item: Record<string, any>): void
 }>()
 </script>

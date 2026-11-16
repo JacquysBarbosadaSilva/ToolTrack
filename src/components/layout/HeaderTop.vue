@@ -65,6 +65,8 @@ const pageTitle = computed(() => {
     case '/':
     case '/dashboard':
       return 'Dashboard Geral'
+    case '/movimentacoes':
+      return 'Histórico de Movimentações'
     case '/producao':
       return 'Controle de Produção'
     case '/perfil':

@@ -197,34 +197,53 @@ Este documento apresenta a especificação completa da suíte de **Casos de Test
 
 ### RF03 - Disponibilizar Histórico de Movimentações do Estoque
 
-#### [CT-RF03-01] Consulta ao histórico com ordenação cronológica decrescente
-- **Requisitos Associados:** RF03, RN12
+#### [CT-RF03-01] Consulta ao histórico com ordenação cronológica decrescente e ficha detalhada
+- **Requisitos Associados:** RF03, RN12, RN13
 - **Tipo:** Funcional (Caminho Feliz)
-- **Pré-condições:** Existência de pelo menos 3 movimentações registradas em datas/horários diferentes.
+- **Pré-condições:** Usuário autenticado (Operador ou Gestor); existência de pelo menos 3 movimentações registradas em datas/horários diferentes na tabela `tooltrack-movements`.
 - **Passos de Execução:**
-  1. Acessar a tela "Histórico de Movimentações".
-- **Resultado Esperado:** A tabela carrega listando as movimentações com as mais recentes exibidas no topo (ordem cronológica inversa). Cada linha exibe data/hora, tipo (Entrada/Saída), SKU, descrição, quantidade e usuário responsável.
-- **Pós-condições:** Dados renderizados corretamente na interface.
+  1. Acessar o item "Movimentações" no menu lateral (`/movimentacoes`).
+  2. Observar a listagem carregada na tabela (`DataTable`).
+  3. Clicar em uma linha qualquer da tabela.
+- **Resultado Esperado:**
+  - A tabela carrega listando as movimentações em ordem cronológica inversa (mais recentes no topo via `GET /api/movements`), exibindo: Data/Hora no formato brasileiro (`dd/mm/aaaa HH:mm`), SKU, Produto, Tipo com badge colorido (`Entrada`, `Saída`, `Ajuste`), Quantidade, evolução de saldo (`Saldo anterior → Saldo posterior`) e Usuário responsável.
+  - Ao clicar na linha, abre-se um modal somente leitura com a ficha detalhada completa da movimentação (`GET /api/movements/:id`), apresentando ID, Data/Hora, Data de referência (`dd/mm/aaaa`), SKU, Produto, Tipo, Quantidade, Saldo anterior, Saldo posterior, Usuário, Fabricante, Fornecedor e Motivo/Descrição.
+- **Pós-condições:** Dados renderizados corretamente na interface e modal fechado sem alterar registros.
 
 #### [CT-RF03-02] Aplicação de filtros combinados no histórico (RN20)
 - **Requisitos Associados:** RF03, RN20
-- **Tipo:** Funcional
-- **Pré-condições:** Histórico com registros variados de diferentes produtos e tipos.
+- **Tipo:** Funcional (Filtros)
+- **Pré-condições:** Histórico com registros variados de diferentes produtos, datas e tipos (`ENTRADA`, `SAIDA`, `AJUSTE`).
 - **Passos de Execução:**
-  1. No painel de filtros, selecionar Tipo: "Entrada" e Período: "01/10/2026 a 26/10/2026".
-  2. Clicar em "Filtrar".
-- **Resultado Esperado:** A listagem é atualizada exibindo exclusivamente as entradas ocorridas dentro do intervalo indicado.
-- **Pós-condições:** Indicador visual de filtros ativos.
+  1. Na `FilterBar` da tela `/movimentacoes`, informar Produto (busca por SKU ou nome, ex.: `"ABC-001"`), Período inicial e final no formato `dd/mm/aaaa` (convertidos para `YYYY-MM-DD` na API) e Tipo de movimentação (`"Entrada"`).
+  2. Clicar no botão "Filtrar".
+  3. Posteriormente, clicar no botão "Limpar".
+- **Resultado Esperado:**
+  - Ao clicar em "Filtrar", a requisição `GET /api/movements` é disparada com os query params correspondentes e a tabela exibe exclusivamente as movimentações que atendem simultaneamente aos critérios informados, mantendo a paginação por cursor ("Carregar mais").
+  - Ao clicar em "Limpar", os filtros são redefinidos e a listagem completa volta a ser exibida.
+- **Pós-condições:** Listagem sincronizada com os filtros ativos.
 
-#### [CT-RF03-03] Exportação do histórico para arquivos CSV e PDF (FA02)
+#### [CT-RF03-03] Exportação do histórico filtrado para arquivos CSV e PDF (FA02 / RN18)
 - **Requisitos Associados:** RF03, RN18
 - **Tipo:** Funcional / Exportação
-- **Pré-condições:** Histórico filtrado com registros em tela.
+- **Pré-condições:** Histórico de movimentações com filtros ativos em tela.
 - **Passos de Execução:**
-  1. Clicar no botão "Exportar".
-  2. Selecionar o formato "CSV" e posteriormente "PDF".
-- **Resultado Esperado:** O navegador realiza o download do arquivo `.csv` formatado com delimitadores corretos e do arquivo `.pdf` gerado via backend com cabeçalho institucional e paginação.
-- **Pós-condições:** Arquivos íntegros e compatíveis com leitores padrão.
+  1. Na `ExportBar` da tela `/movimentacoes`, clicar em "Exportar CSV".
+  2. Em seguida, clicar em "Exportar PDF".
+- **Resultado Esperado:**
+  - O endpoint `GET /api/export/movements.csv` gera o download do arquivo `.csv` contendo exatamente os registros filtrados, com BOM UTF-8 (`\uFEFF`) e separador `;` para abertura direta no Excel pt-BR.
+  - O endpoint `GET /api/export/movements.pdf` gera o download do arquivo `.pdf` formatado em paisagem com os registros filtrados, cabeçalho institucional e numeração de páginas.
+- **Pós-condições:** Arquivos `.csv` e `.pdf` íntegros e fiéis aos filtros aplicados.
+
+#### [CT-RF03-04] Estado vazio quando nenhuma movimentação é encontrada (FE01)
+- **Requisitos Associados:** RF03
+- **Tipo:** Exceção (FE01)
+- **Pré-condições:** Usuário na tela `/movimentacoes`.
+- **Passos de Execução:**
+  1. Preencher no filtro um SKU inexistente (ex.: `"SKU-INEXISTENTE-999"`) ou um período sem registros (ex.: `"01/01/2020"` a `"02/01/2020"`).
+  2. Clicar em "Filtrar".
+- **Resultado Esperado:** O componente `EmptyState` é exibido no lugar da tabela com a mensagem exata: *"Nenhuma movimentação encontrada"*.
+- **Pós-condições:** Interface limpa com opção de limpar os filtros para restaurar a listagem.
 
 ---
 
@@ -292,28 +311,43 @@ Este documento apresenta a especificação completa da suíte de **Casos de Test
 
 ### RF08 - Exibir Situação do Estoque (Dashboard)
 
-#### [CT-RF08-01] Apresentação do Dashboard e KPIs Operacionais
-- **Requisitos Associados:** RF08, RN19
+#### [CT-RF08-01] Apresentação do Dashboard, KPIs Operacionais e Bloco de Alertas de Estoque
+- **Requisitos Associados:** RF08, RF10, RN03, RN19
 - **Tipo:** Funcional (Caminho Feliz)
-- **Pré-condições:** Usuário autenticado com perfil válido.
+- **Pré-condições:** Usuário autenticado com perfil válido; produtos cadastrados no banco, incluindo ao menos um item com status `Baixo` (`quantidade < estoqueMinimo`) e um com status `Crítico` (`quantidade <= 25% do estoqueMinimo`).
 - **Passos de Execução:**
-  1. Acessar a página inicial (`/` ou `/dashboard`).
-- **Resultado Esperado:** O Dashboard carrega com sucesso os 4 cartões de KPIs:
-  1. **TOTAL INVENTORY ITEMS:** Soma total das peças em estoque com variação percentual.
-  2. **LOW STOCK ALERTS:** Contagem precisa de itens com status Baixo ou Crítico.
-  3. **ACTIVE MACHINES:** Proporção de máquinas ativas (ex: `8/10` ou `128/135`).
-  4. **MAINTENANCE TASKS:** Quantidade de tarefas de manutenção pendentes.
-  - Gráfico de pizza SVG de distribuição por Categoria.
-  - Gráfico de barras SVG de produção por Turno.
-- **Pós-condições:** Indicadores sincronizados com o banco de dados.
+  1. Acessar a página inicial (`/`).
+  2. Inspecionar os 4 KPIs, os gráficos SVG, o bloco "Alertas de estoque" acima da tabela e a tabela de produtos.
+  3. Clicar em um dos itens listados no bloco "Alertas de estoque".
+- **Resultado Esperado:**
+  1. O Dashboard carrega os 4 cartões de KPIs: **TOTAL INVENTORY ITEMS**, **LOW STOCK ALERTS** (consistente com o número de itens no bloco de alertas), **ACTIVE MACHINES** e **MAINTENANCE TASKS**.
+  2. Os gráficos SVG de distribuição por Categoria e produção por Turno são renderizados.
+  3. Acima da tabela, o bloco **"Alertas de estoque"** exibe a contagem e a lista de produtos com status `Baixo` ou `Crítico` (SKU, nome, saldo atual, estoque mínimo e badge de status), ordenados do mais crítico para o menos crítico (quando não há alertas, exibe *"Nenhum item abaixo do nível mínimo"*).
+  4. Ao clicar em um alerta, o Dashboard filtra e rola suavemente até o produto correspondente na tabela de estoque, destacando a linha.
+- **Pós-condições:** Indicadores, alertas e tabela sincronizados com o banco de dados.
 
-#### [CT-RF08-02] Filtragem da tabela do Dashboard por Status de Alerta (FA01)
+#### [CT-RF08-02] Filtragem do Dashboard por Situação de Estoque (FA01)
 - **Requisitos Associados:** RF08, RN19, RN20
 - **Tipo:** Alternativo (FA01)
+- **Pré-condições:** Produtos cadastrados com status `Normal`, `Baixo` e `Crítico`.
 - **Passos de Execução:**
-  1. No painel de controle do Dashboard, filtrar por Status: "Crítico".
-- **Resultado Esperado:** A tabela exibe apenas as pastilhas cujo saldo está menor ou igual a 25% do estoque mínimo, exibindo badge vermelho ("Crítico").
-- **Pós-condições:** Tabela filtrada visualmente.
+  1. Na `FilterBar` do Dashboard, selecionar no filtro **"Situação"** a opção `"Crítico"` (ou `"Normal"`, `"Baixo"`, `"Somente abaixo do nível mínimo"` = `ABAIXO_MINIMO`).
+  2. Clicar em "Filtrar".
+  3. Acionar a exportação Excel (`.xlsx`) ou PDF na `ExportBar`.
+- **Resultado Esperado:** O parâmetro `status` é enviado para `GET /api/dashboard`, `GET /api/products` e para os endpoints de exportação (`/api/export/products.xlsx` e `/api/export/products.pdf`), refletindo o filtro na tabela, nos gráficos de distribuição e nos arquivos exportados.
+- **Pós-condições:** Tabela, gráficos e relatórios exportados filtrados pela situação selecionada.
+
+#### [CT-RF08-03] Exibição de estado vazio no Dashboard (FE01: sem produtos cadastrados vs. filtro sem resultados)
+- **Requisitos Associados:** RF08, RN19
+- **Tipo:** Exceção (FE01)
+- **Pré-condições:** Cenário A: tabela `tooltrack-products` sem nenhum produto cadastrado (`totalProdutosCadastrados === 0`). Cenário B: existem produtos cadastrados, mas a combinação de filtros selecionada não retorna itens.
+- **Passos de Execução:**
+  1. No Cenário A (banco sem produtos), acessar o Dashboard (`/`).
+  2. No Cenário B (banco com produtos), selecionar uma combinação de filtros sem correspondência e clicar em "Filtrar".
+- **Resultado Esperado:**
+  - No Cenário A, o `EmptyState` exibe a mensagem exata: *"Nenhum produto cadastrado. Cadastre um tipo de pastilha para começar"*.
+  - No Cenário B, o `EmptyState` exibe a mensagem exata: *"Nenhum produto encontrado para os filtros selecionados"*.
+- **Pós-condições:** Feedback visual preciso conforme a causa da lista vazia.
 
 ---
 

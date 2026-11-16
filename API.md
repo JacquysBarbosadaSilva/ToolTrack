@@ -6,9 +6,13 @@ Documentação dos endpoints REST do backend do ToolTrack.
 
 **Autenticação:** JWT no header `Authorization: Bearer <token>`
 
-**Formato:** JSON (exceto exportações XLSX/PDF)
+**Formato:** JSON (exceto exportações XLSX/CSV/PDF)
 
-**Datas:** ISO 8601 (`YYYY-MM-DD`)
+**Datas:**
+- Datas sem hora (ex.: `dataCadastro`, `data`, `dataPrevista`): string ISO 8601 `"YYYY-MM-DD"`.
+- Instantes com data e hora (ex.: `createdAt`, `updatedAt`, `criadoEm`): string ISO 8601 UTC completa (`"YYYY-MM-DDTHH:mm:ss.sssZ"`).
+
+**Contratos:** todas as entidades persistidas possuem interfaces explícitas e documentadas em `backend/src/types/entities.ts`.
 
 Todas as rotas também funcionam sem o prefixo `/api` (ex.: `/products`).
 
@@ -85,9 +89,9 @@ Bearer JWT. Domínios fixos para selects.
 
 ### GET /api/dashboard
 
-Bearer JWT. KPIs, distribuição por categoria e produção por turno.
+Bearer JWT. KPIs, alertas de estoque abaixo do mínimo, distribuição por categoria e produção por turno.
 
-**Query params:** `setor`, `turno`, `categoria`, `data`. Todos opcionais.
+**Query params:** `setor`, `turno`, `categoria`, `status` (`"Normal"` | `"Baixo"` | `"Crítico"` | `"ABAIXO_MINIMO"`), `data` (`YYYY-MM-DD`). Todos opcionais.
 
 **Resposta 200**
 
@@ -101,8 +105,8 @@ Bearer JWT. KPIs, distribuição por categoria e produção por turno.
       "isPositive": true
     },
     "lowStock": {
-      "value": 12,
-      "formatted": "12",
+      "value": 3,
+      "formatted": "3",
       "change": "↓2",
       "isPositive": true
     },
@@ -131,7 +135,7 @@ Bearer JWT. KPIs, distribuição por categoria e produção por turno.
       {
         "id": "METRIC#002",
         "title": "LOW STOCK ALERTS",
-        "value": "12",
+        "value": "3",
         "change": "↓2",
         "isPositive": true,
         "variant": "red"
@@ -201,11 +205,26 @@ Bearer JWT. KPIs, distribuição por categoria e produção por turno.
       "description": "Cadastre e gerencie seus produtos",
       "route": "/producao"
     }
-  ]
+  ],
+  "alertas": [
+    {
+      "sku": "GHI-003",
+      "nome": "Pastilha WNMG 080408 P25",
+      "categoria": "Torneamento",
+      "setor": "Usinagem",
+      "turno": "Noite",
+      "quantidade": 8,
+      "estoqueMinimo": 40,
+      "unidade": "un",
+      "status": "Crítico",
+      "dataCadastro": "2026-07-20"
+    }
+  ],
+  "totalProdutosCadastrados": 8
 }
 ```
 
-A resposta não inclui a lista de produtos. Para isso, use `GET /api/products`.
+A resposta inclui `alertas` (produtos abaixo do estoque mínimo ordenados do mais crítico para o menos crítico) e `totalProdutosCadastrados` (total global no catálogo para diferenciar catálogo vazio de filtro sem resultados). Para a listagem completa paginada da tabela, use `GET /api/products`.
 
 ---
 
@@ -215,7 +234,7 @@ A resposta não inclui a lista de produtos. Para isso, use `GET /api/products`.
 
 Bearer JWT. Lista produtos com filtros e paginação por cursor.
 
-**Query params:** `setor`, `turno`, `categoria`, `status`, `search`, `limit`, `cursor`.
+**Query params:** `setor`, `turno`, `categoria`, `status` (`"Normal"` | `"Baixo"` | `"Crítico"` | `"ABAIXO_MINIMO"`), `search`, `limit`, `cursor`.
 
 **Resposta 200**
 
@@ -230,8 +249,11 @@ Bearer JWT. Lista produtos com filtros e paginação por cursor.
       "turno": "Manhã",
       "quantidade": 120,
       "estoqueMinimo": 50,
+      "unidade": "un",
       "status": "Normal",
-      "dataCadastro": "2026-08-01T10:00:00.000Z"
+      "dataCadastro": "2026-08-01",
+      "createdAt": "2026-08-01T10:00:00.000Z",
+      "updatedAt": "2026-08-01T10:00:00.000Z"
     }
   ],
   "nextCursor": "eyJza3V5IjoiUFNULTAwMSJ9"
@@ -275,6 +297,62 @@ Bearer JWT. Remove o produto.
 ```json
 { "deleted": true, "sku": "PST-001" }
 ```
+
+---
+
+## Movements
+
+### GET /api/movements
+
+Bearer JWT. Lista paginada do histórico de movimentações de estoque em ordem cronológica inversa (mais recentes primeiro).
+
+**Query params:**
+- `sku`: filtra por SKU exato ou busca parcial por SKU/nome do produto.
+- `search`: busca textual por SKU ou nome do produto.
+- `tipo`: `"ENTRADA"` | `"SAIDA"` | `"AJUSTE"`.
+- `usuarioId`: filtra pelo ID do usuário responsável.
+- `fornecedor`: busca parcial por fornecedor.
+- `fabricante`: busca parcial por fabricante.
+- `dataInicio`: data inicial no formato `"YYYY-MM-DD"`.
+- `dataFim`: data final no formato `"YYYY-MM-DD"`.
+- `limit`: tamanho da página (1 a 200, padrão 20).
+- `cursor`: cursor opaco retornado na página anterior.
+
+**Resposta 200**
+
+```json
+{
+  "items": [
+    {
+      "id": "b17a6c20-88d4-43c1-90ef-123456789abc",
+      "sku": "ABC-001",
+      "dataHoraId": "2026-08-15T14:30:00.000Z#b17a6c20-88d4-43c1-90ef-123456789abc",
+      "produtoNome": "Pastilha CNMG 120408 M3",
+      "tipo": "ENTRADA",
+      "quantidade": 50,
+      "saldoAnterior": 100,
+      "saldoPosterior": 150,
+      "usuarioId": "uuid-admin",
+      "usuarioNome": "Administrador",
+      "fornecedor": "Sandvik Coromant Brasil",
+      "fabricante": "Sandvik Coromant",
+      "motivo": "Recebimento de lote de reposição NF 45210",
+      "descricao": "Recebimento de lote de reposição NF 45210",
+      "data": "2026-08-15",
+      "criadoEm": "2026-08-15T14:30:00.000Z"
+    }
+  ],
+  "nextCursor": "eyJidxI6MjB9"
+}
+```
+
+### GET /api/movements/:id
+
+Bearer JWT. Retorna a ficha detalhada completa de uma movimentação específica pelo seu `id`. Retorna `404` (`MOVEMENT_NOT_FOUND`) se não existir.
+
+### Imutabilidade (RN13)
+
+As movimentações de estoque são imutáveis para fins de auditoria e rastreabilidade (RN12/RN13). Não existem rotas `PUT`, `PATCH` ou `DELETE` em `/api/movements`; chamadas com esses verbos retornam `405` (`METHOD_NOT_ALLOWED`).
 
 ---
 
@@ -445,7 +523,7 @@ Cadastra um usuário.
 {
   "email": "operador@tooltrack.com",
   "password": "senha123",
-  "role": "USER",
+  "role": "user",
   "ativo": true,
   "nome": "Operador",
   "cargo": "Operador de Estoque",
@@ -454,7 +532,7 @@ Cadastra um usuário.
 }
 ```
 
-Defaults: `role = "USER"`, `ativo = true`. Senha com mínimo de 6 caracteres.
+Defaults: `role = "user"` (`"admin"` | `"user"`), `ativo = true`. Senha com mínimo de 6 caracteres.
 
 Erros: `400` validação, `409` e-mail já cadastrado.
 
@@ -476,11 +554,19 @@ Remove o usuário.
 
 ### GET /api/export/products.xlsx
 
-Bearer JWT. Planilha Excel dos produtos filtrados. Query params iguais aos de `GET /api/products`, sem paginação.
+Bearer JWT. Planilha Excel dos produtos filtrados. Query params iguais aos de `GET /api/products` (`setor`, `turno`, `categoria`, `status`, `search`), sem paginação.
 
 ### GET /api/export/products.pdf
 
-Bearer JWT. Relatório PDF dos produtos filtrados. Query params iguais aos de `GET /api/products`, sem paginação.
+Bearer JWT. Relatório PDF dos produtos filtrados. Query params iguais aos de `GET /api/products` (`setor`, `turno`, `categoria`, `status`, `search`), sem paginação.
+
+### GET /api/export/movements.csv
+
+Bearer JWT. Exporta em CSV (separador `;` e BOM UTF-8 `\uFEFF` para abertura direta no Microsoft Excel pt-BR) as movimentações filtradas em ordem cronológica inversa. Aceita os mesmos query params de filtro de `GET /api/movements` (`sku`, `search`, `tipo`, `usuarioId`, `fornecedor`, `fabricante`, `dataInicio`, `dataFim`).
+
+### GET /api/export/movements.pdf
+
+Bearer JWT. Gera e faz stream de relatório PDF das movimentações filtradas em ordem cronológica inversa. Aceita os mesmos query params de filtro de `GET /api/movements` (`sku`, `search`, `tipo`, `usuarioId`, `fornecedor`, `fabricante`, `dataInicio`, `dataFim`).
 
 ---
 
@@ -500,7 +586,8 @@ Formato padrão:
 | 400 | `VALIDATION_ERROR` | Dados inválidos |
 | 401 | `UNAUTHORIZED` | Token ausente, inválido ou expirado |
 | 403 | `FORBIDDEN` | Perfil sem permissão |
-| 404 | `NOT_FOUND` | Recurso inexistente |
+| 404 | `NOT_FOUND` / `MOVEMENT_NOT_FOUND` | Recurso inexistente |
+| 405 | `METHOD_NOT_ALLOWED` | Método não permitido (ex.: PUT/DELETE em movimentações — RN13) |
 | 409 | `CONFLICT` / `EMAIL_ALREADY_EXISTS` | Duplicidade |
 | 500 | `INTERNAL_SERVER_ERROR` | Erro não tratado |
 | 503 | `AWS_CREDENTIALS_EXPIRED` | Credenciais do AWS Academy expiradas |

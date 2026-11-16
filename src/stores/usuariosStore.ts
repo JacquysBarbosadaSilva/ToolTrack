@@ -1,7 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { UserAccount, NewUserPayload, UpdateUserPayload } from '@/types/usuarios'
+import type { UserAccount, NewUserPayload, UpdateUserPayload, UserRole } from '@/types/usuarios'
 import { usersService } from '@/services/users.service'
+
+function normalizeRole(role?: string): UserRole {
+  return String(role || 'user').toLowerCase().trim() === 'admin' ? 'admin' : 'user'
+}
 
 export const useUsuariosStore = defineStore('usuarios', () => {
   const isLoading = ref<boolean>(false)
@@ -28,7 +32,10 @@ export const useUsuariosStore = defineStore('usuarios', () => {
     error.value = null
     try {
       const list = await usersService.listUsers()
-      users.value = list
+      users.value = list.map((u) => ({
+        ...u,
+        role: normalizeRole(u.role)
+      }))
     } catch (err: any) {
       error.value = err?.message || 'Falha ao buscar usuários no DynamoDB'
     } finally {
@@ -46,12 +53,15 @@ export const useUsuariosStore = defineStore('usuarios', () => {
         nome: userName,
         email: payload.email,
         password: payload.password,
-        role: payload.role,
+        role: normalizeRole(payload.role),
         cargo: payload.cargo,
         departamento: payload.departamento,
         localizacao: payload.localizacao
       })
-      users.value.unshift(created)
+      users.value.unshift({
+        ...created,
+        role: normalizeRole(created.role)
+      })
     } catch (err: any) {
       error.value = err?.message || 'Erro ao cadastrar usuário no DynamoDB'
       throw err
@@ -64,10 +74,18 @@ export const useUsuariosStore = defineStore('usuarios', () => {
     isSaving.value = true
     error.value = null
     try {
-      const updated = await usersService.updateUser(id, payload)
+      const normalizedPayload: UpdateUserPayload = {
+        ...payload,
+        ...(payload.role ? { role: normalizeRole(payload.role) } : {})
+      }
+      const updated = await usersService.updateUser(id, normalizedPayload)
       const index = users.value.findIndex((u) => u.id === id)
       if (index !== -1) {
-        users.value[index] = { ...users.value[index], ...updated }
+        users.value[index] = {
+          ...users.value[index],
+          ...updated,
+          role: normalizeRole(updated.role || users.value[index].role)
+        }
       }
     } catch (err: any) {
       error.value = err?.message || 'Erro ao atualizar usuário no DynamoDB'

@@ -187,6 +187,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   LayoutDashboard,
+  ArrowLeftRight,
   Factory,
   User,
   Users,
@@ -221,6 +222,12 @@ const menuItems: NavigationItem[] = [
     to: '/',
     icon: LayoutDashboard,
     exact: true
+  },
+  {
+    name: 'movimentacoes',
+    label: 'Movimentações',
+    to: '/movimentacoes',
+    icon: ArrowLeftRight
   },
   {
     name: 'producao',
@@ -260,7 +267,7 @@ const userName = computed(() => {
 const userRole = computed(() => {
   const role = authStore.user?.role
   if (!role) return 'Administrador'
-  return role === 'admin' ? 'Administrador' : role
+  return role === 'admin' ? 'Administrador' : 'Operador'
 })
 
 const userInitials = computed(() => {

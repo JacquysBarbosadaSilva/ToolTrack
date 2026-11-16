@@ -13,6 +13,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'Dashboard - ToolTrack' }
       },
       {
+        path: 'movimentacoes',
+        name: 'movimentacoes',
+        component: () => import('@/views/MovimentacoesView.vue'),
+        meta: { title: 'Histórico de Movimentações - ToolTrack' }
+      },
+      {
         path: 'producao',
         name: 'producao',
         component: () => import('@/views/ProducaoView.vue'),
@@ -63,7 +69,7 @@ router.beforeEach((to, _from, next) => {
   } else if (to.meta.requiresAdmin) {
     const rawUser = localStorage.getItem('user')
     const user = rawUser ? JSON.parse(rawUser) : null
-    const role = (user?.role || '').toLowerCase()
+    const role = String(user?.role || '').toLowerCase()
     if (role !== 'admin') {
       next({ name: 'dashboard' })
     } else {

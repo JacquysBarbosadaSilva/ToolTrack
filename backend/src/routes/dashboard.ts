@@ -10,7 +10,11 @@ const dashboardQuerySchema = z.object({
   setor: z.string().optional(),
   turno: z.string().optional(),
   categoria: z.string().optional(),
-  data: z.string().optional(),
+  status: z.enum(["Normal", "Baixo", "Crítico", "ABAIXO_MINIMO"]).optional(),
+  data: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Data deve estar no formato YYYY-MM-DD")
+    .optional(),
 });
 
 router.get("/", requireAuth, validateQuery(dashboardQuerySchema), async (req, res, next) => {
