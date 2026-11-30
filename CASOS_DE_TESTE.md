@@ -1,4 +1,4 @@
-# 6. CASOS DE TESTES (ToolTrack - SENAI Taubaté)
+# 6. CASOS DE TESTES
 
 Este documento apresenta a especificação completa da suíte de **Casos de Testes (CT)** do sistema **ToolTrack**, elaborada a partir da **Especificação dos Requisitos de Software (ERS v2.1)** e das **Regras de Negócio (RN)** da DDA Usinagem Industrial Ltda.
 
