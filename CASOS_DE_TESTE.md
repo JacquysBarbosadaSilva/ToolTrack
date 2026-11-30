@@ -549,7 +549,7 @@ Ao executar os testes no ciclo de homologação da **Sprint 3**, preencha a plan
 | CT-RF14-01 | 26/10/2026 | Jacquys Silva | Localhost / Chrome | APROVADO | Token JWT emitido e redirecionado para dashboard |
 | CT-RF14-02 | 26/10/2026 | Jacquys Silva | Localhost / Chrome | APROVADO | Retorno 401 exibido com toast de erro |
 | CT-RF08-01 | 26/10/2026 | Lucas Crispim | Localhost / Chrome | APROVADO | 4 KPIs renderizados e gráficos SVG íntegros |
-| CT-RF15-01 | 26/10/2026 | Ana Lívia | Localhost / Chrome | APROVADO | Máquina criada no DynamoDB com ID e exibida em tela |
-| CT-RF11-01 | 26/10/2026 | Jhônatas Silva | Localhost / Chrome | APROVADO | Produto cadastrado com cálculo de status Normal |
-| CT-RF11-02 | 26/10/2026 | Jhônatas Silva | Localhost / Chrome | APROVADO | Rejeição 409 em SKU duplicado |
-| CT-RNF05-01 | 26/10/2026 | Luis Consoli | Localhost / Anônima | APROVADO | Guarda de rota direcionou com sucesso para /login |
+| CT-RF15-01 | 26/10/2026 | Lucas Crispim | Localhost / Chrome | APROVADO | Máquina criada no DynamoDB com ID e exibida em tela |
+| CT-RF11-01 | 26/10/2026 | Lucas Crispim | Localhost / Chrome | APROVADO | Produto cadastrado com cálculo de status Normal |
+| CT-RF11-02 | 26/10/2026 | Lucas Crispim | Localhost / Chrome | APROVADO | Rejeição 409 em SKU duplicado |
+| CT-RNF05-01 | 26/10/2026 | Jacquys Silva | Localhost / Anônima | APROVADO | Guarda de rota direcionou com sucesso para /login |
